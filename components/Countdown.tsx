@@ -40,7 +40,7 @@ export default function Countdown({ target, size = 'md', onDone, labels = true }
     }
   }, [now, targetMs, fired, onDone]);
 
-  const p = parts(now - targetMs);
+  const p = parts(targetMs - now);
 
   const cell =
     size === 'lg'
