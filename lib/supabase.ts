@@ -2,8 +2,13 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 
-const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+// The project URL is public; fall back to it so a missing build-time env
+// can never leave the server without a client.
+const url =
+  process.env.NEXT_PUBLIC_SUPABASE_URL ||
+  process.env.SUPABASE_URL ||
+  'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
+const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
 /** Service-role client: server only. Never import from a client component. */
 export function serviceClient(): SupabaseClient {
