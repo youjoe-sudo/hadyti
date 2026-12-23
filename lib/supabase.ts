@@ -21,6 +21,7 @@ export function browserClient(): SupabaseClient {
 export function authClient() {
   const cookieStore = cookies();
   return createServerClient(url, anon, {
+    auth: { flowType: 'implicit' },
     cookies: {
       getAll() {
         return cookieStore.getAll();
