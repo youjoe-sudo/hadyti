@@ -12,7 +12,8 @@ export function normalizePhone(raw: string): string {
 
 export function isValidEgyptPhone(raw: string): boolean {
   const d = raw.replace(/\D/g, '');
-  return /^(20)?1[0125]\d{8}$/.test(d);
+  const local = d.startsWith('20') ? d.slice(2) : d.startsWith('0') ? d.slice(1) : d;
+  return /^1[0125]\d{8}$/.test(local);
 }
 
 export function slugify(input: string): string {
