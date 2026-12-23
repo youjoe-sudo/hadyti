@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { serviceClient } from '@/lib/supabase';
-import type { Order, OrderPhoto } from '@/lib/types';
+import { ORDER_COLS, type Order, type  OrderPhoto } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(_req: Request, { params }: { params: { slug: string } }) {
   const db = serviceClient();
-  const { data, error } = await db.from('orders').select('*').eq('gift_slug', params.slug).maybeSingle();
+  const { data, error } = await db.from('orders').select(ORDER_COLS).eq('gift_slug', params.slug).maybeSingle();
   if (error || !data) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
   const order = data as Order;

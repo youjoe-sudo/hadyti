@@ -31,3 +31,6 @@ export type OrderPhoto = {
   storage_path: string;
   position: number;
 };
+
+export const ORDER_COLS =
+  'id, code, status, package_id, amount, recipient_name, buyer_name, buyer_phone, message, song_id, song_audio_path, open_at, gift_slug, gift_opened_at, gift_open_count, proof_path, admin_notes, created_at, updated_at, paid_at, delivered_at, cancel_reason, buyer_ip, gift_mode, custom_entry';

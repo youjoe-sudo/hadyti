@@ -6,7 +6,7 @@ import { egp } from '@/lib/format';
 import { formatShortDateTime } from '@/lib/cairo';
 import { signOut } from './actions';
 import AdminNav from '@/components/AdminNav';
-import type { Order } from '@/lib/types';
+import { ORDER_COLS, type Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'الطلبات', robots: { index: false, follow: false } };
@@ -19,7 +19,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { q?: 
   const q = (searchParams.q ?? '').trim();
   const status = searchParams.status ?? 'all';
 
-  let query = db.from('orders').select('*').order('created_at', { ascending: false }).limit(200);
+  let query = db.from('orders').select(ORDER_COLS).order('created_at', { ascending: false }).limit(200);
   if (status !== 'all') query = query.eq('status', status);
   if (q) query = query.or(`code.ilike.%${q}%,recipient_name.ilike.%${q}%,buyer_name.ilike.%${q}%,buyer_phone.ilike.%${q}%`);
 

@@ -4,14 +4,14 @@ import { serviceClient } from '@/lib/supabase';
 import { STATUS_FLOW, packageById, type OrderStatus } from '@/lib/brand';
 import { formatCairoDateTime } from '@/lib/cairo';
 import { egp } from '@/lib/format';
-import type { Order } from '@/lib/types';
+import { ORDER_COLS, type Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'حالة الطلب' };
 
 export default async function TrackOrderPage({ params }: { params: { code: string } }) {
   const db = serviceClient();
-  const { data } = await db.from('orders').select('*').eq('code', decodeURIComponent(params.code).toUpperCase()).maybeSingle();
+  const { data } = await db.from('orders').select(ORDER_COLS).eq('code', decodeURIComponent(params.code).toUpperCase()).maybeSingle();
   if (!data) notFound();
   const order = data as Order;
   const pkg = packageById(order.package_id);

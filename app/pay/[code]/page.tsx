@@ -6,14 +6,14 @@ import { egp } from '@/lib/format';
 import { formatCairoDateTime } from '@/lib/cairo';
 import CopyButton from '@/components/CopyButton';
 import ProofUpload from '@/components/ProofUpload';
-import type { Order } from '@/lib/types';
+import { ORDER_COLS, type Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'إتمام الطلب' };
 
 export default async function PayPage({ params }: { params: { code: string } }) {
   const db = serviceClient();
-  const { data } = await db.from('orders').select('*').eq('code', params.code.toUpperCase()).maybeSingle();
+  const { data } = await db.from('orders').select(ORDER_COLS).eq('code', params.code.toUpperCase()).maybeSingle();
   if (!data) notFound();
   const order = data as Order;
   const pkg = packageById(order.package_id);

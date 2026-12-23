@@ -8,7 +8,7 @@ import { egp } from '@/lib/format';
 import { formatCairoDateTime, utcToCairoInput } from '@/lib/cairo';
 import { blockBuyer, cancelOrder, regenerateLink, reopenOrder, setStatus, updateOrder, uploadSong } from '../../actions';
 import CopyButton from '@/components/CopyButton';
-import type { Order, OrderPhoto } from '@/lib/types';
+import { ORDER_COLS, type Order, type  OrderPhoto } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'تفاصيل الطلب', robots: { index: false, follow: false } };
@@ -16,13 +16,13 @@ export const metadata = { title: 'تفاصيل الطلب', robots: { index: fal
 export default async function AdminOrderPage({ params }: { params: { id: string } }) {
   await requireAdmin();
   const db = serviceClient();
-  const { data } = await db.from('orders').select('*').eq('id', params.id).maybeSingle();
+  const { data } = await db.from('orders').select(ORDER_COLS).eq('id', params.id).maybeSingle();
   if (!data) notFound();
   const order = data as Order;
 
   const { data: photoRows } = await db
     .from('order_photos')
-    .select('*')
+    .select('id, order_id, storage_path, position')
     .eq('order_id', order.id)
     .order('position', { ascending: true });
 
