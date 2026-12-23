@@ -10,11 +10,23 @@ import GiftExperience from './GiftExperience';
 
 export const dynamic = 'force-dynamic';
 
+const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadyti.vercel.app';
+
+async function loadGift(slug: string): Promise<{ order: Order; photos: string[]; audioUrl: string | null } | null> {
+  try {
+    const res = await fetch(`${SITE}/api/gift/${slug}`, { cache: 'no-store' });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { order?: Order; photos?: string[]; audioUrl?: string | null };
+    if (!json.order) return null;
+    return { order: json.order, photos: json.photos ?? [], audioUrl: json.audioUrl ?? null };
+  } catch {
+    return null;
+  }
+}
+
 async function getGift(slug: string) {
-  const db = serviceClient();
-  const { data } = await db.from('orders').select('*').eq('gift_slug', slug).maybeSingle();
-  if (!data) return null;
-  return data as Order;
+  const data = await loadGift(slug);
+  return data?.order ?? null;
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
@@ -28,8 +40,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function GiftPage({ params }: { params: { slug: string } }) {
-  const order = await getGift(params.slug);
-  if (!order) notFound();
+  const loaded = await loadGift(params.slug);
+  if (!loaded) notFound();
+  const { order } = loaded;
 
   const openAt = new Date(order.open_at).getTime();
   const locked = Date.now() < openAt;
@@ -61,34 +74,13 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     );
   }
 
-  const db = serviceClient();
-
-  const { data: photoRows, error: photosError } = await db
-    .from('order_photos')
-    .select('*')
-    .eq('order_id', order.id)
-    .order('position', { ascending: true });
-
-  const debug = {
-    build: 'v9',
-    id: order.id,
-    mode: (order as Order & { gift_mode?: string }).gift_mode ?? null,
-    song: order.song_audio_path,
-    photos: photoRows?.length ?? -1,
-    err: photosError?.message ?? null,
-  };
-
-  const base = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
-  const photos = ((photoRows ?? []) as OrderPhoto[]).map(
-    (p) => `${base}/storage/v1/object/public/gift-photos/${p.storage_path}`
-  );
+  const photos = loaded.photos;
 
   const song = songById(order.song_id);
-  const audioUrl = order.song_audio_path
-    ? `${base}/storage/v1/object/public/songs/${order.song_audio_path}`
-    : null;
+  const audioUrl = loaded.audioUrl;
 
   // best-effort open log, never in the read path
+  const db = serviceClient();
   void db
     .from('orders')
     .update({
@@ -100,7 +92,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
 
   return (
     <>
-    <div data-debug={JSON.stringify(debug)} hidden />
+    <div data-debug={JSON.stringify({ build: 'v10', photos: photos.length, audio: Boolean(audioUrl) })} hidden />
     <GiftExperience
       recipient={order.recipient_name}
       buyer={order.buyer_name}
