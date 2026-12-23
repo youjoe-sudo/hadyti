@@ -14,9 +14,10 @@ export async function requestCode(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   if (email !== ADMIN_EMAIL.toLowerCase()) return { error: 'الإيميل ده مش إيميل الإدارة.' };
   const supabase = authClient();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';
   const { error } = await supabase.auth.signInWithOtp({
     email,
-    options: { shouldCreateUser: false },
+    options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl}/auth/confirm` },
   });
   if (error) {
     console.error('otp error', error);
@@ -26,6 +27,17 @@ export async function requestCode(formData: FormData) {
     return { error: 'مش قادرين نبعت الكود دلوقتي.' };
   }
   return { ok: true };
+}
+
+export async function loginWithPassword(formData: FormData) {
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  const password = String(formData.get('password') ?? '');
+  if (email !== ADMIN_EMAIL.toLowerCase()) return { error: 'الإيميل ده مش إيميل الإدارة.' };
+  if (!password) return { error: 'اكتب الباسورد.' };
+  const supabase = authClient();
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error) return { error: 'الإيميل أو الباسورد غلط.' };
+  redirect('/admin');
 }
 
 export async function verifyCode(formData: FormData) {
