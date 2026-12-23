@@ -71,11 +71,20 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     .eq('id', order.id)
     .then(() => null);
 
-  const { data: photoRows } = await db
+  const { data: photoRows, error: photosError } = await db
     .from('order_photos')
     .select('*')
     .eq('order_id', order.id)
     .order('position', { ascending: true });
+
+  const debug = {
+    build: 'v9',
+    id: order.id,
+    mode: (order as Order & { gift_mode?: string }).gift_mode ?? null,
+    song: order.song_audio_path,
+    photos: photoRows?.length ?? -1,
+    err: photosError?.message ?? null,
+  };
 
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
   const photos = ((photoRows ?? []) as OrderPhoto[]).map(
@@ -88,6 +97,8 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     : null;
 
   return (
+    <>
+    <div data-debug={JSON.stringify(debug)} hidden />
     <GiftExperience
       recipient={order.recipient_name}
       buyer={order.buyer_name}
@@ -98,5 +109,6 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       audioUrl={audioUrl}
       openAtLabel={openAtLabel}
     />
+    </>
   );
 }
