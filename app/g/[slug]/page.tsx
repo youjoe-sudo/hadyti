@@ -91,8 +91,6 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     .then(() => null, () => null);
 
   return (
-    <>
-    <div data-debug={JSON.stringify({ build: 'v10', photos: photos.length, audio: Boolean(audioUrl) })} hidden />
     <GiftExperience
       recipient={order.recipient_name}
       buyer={order.buyer_name}
@@ -103,6 +101,5 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       audioUrl={audioUrl}
       openAtLabel={openAtLabel}
     />
-    </>
   );
 }
