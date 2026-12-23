@@ -1,0 +1,37 @@
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { createServerClient } from '@supabase/ssr';
+import { cookies } from 'next/headers';
+
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+
+/** Service-role client: server only. Never import from a client component. */
+export function serviceClient(): SupabaseClient {
+  return createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
+
+/** Anon client for browser uploads (signed URLs). */
+export function browserClient(): SupabaseClient {
+  return createClient(url, anon, { auth: { persistSession: false } });
+}
+
+/** Cookie-bound client for admin auth (server components + actions). */
+export function authClient() {
+  const cookieStore = cookies();
+  return createServerClient(url, anon, {
+    cookies: {
+      getAll() {
+        return cookieStore.getAll();
+      },
+      setAll(cookiesToSet) {
+        try {
+          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
+        } catch {
+          /* called from a server component — middleware refreshes the session */
+        }
+      },
+    },
+  });
+}

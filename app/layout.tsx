@@ -1,0 +1,54 @@
+import type { Metadata, Viewport } from 'next';
+import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import './globals.css';
+
+const plex = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-plex',
+  display: 'swap',
+});
+
+const alex = Alexandria({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-alex',
+  display: 'swap',
+});
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadyti.vercel.app';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: {
+    default: 'هديتي — هدية تفتح في اللحظة اللي تختارها',
+    template: '%s | هديتي',
+  },
+  description:
+    'هدية رقمية من رسالة وصور وأغنية في صفحة واحدة، تفتح في الوقت اللي تحدده انت. فودافون كاش أو إنستاباي.',
+  keywords: ['هدية', 'هدايا رقمية', 'هدية عيد ميلاد', 'هديتي', 'hadyti'],
+  openGraph: {
+    title: 'هديتي — هدية تفتح في اللحظة اللي تختارها',
+    description: 'رسالة، صور، وأغنية في صفحة واحدة تفتح في ثانية محددة.',
+    url: siteUrl,
+    siteName: 'هديتي',
+    locale: 'ar_EG',
+    type: 'website',
+  },
+  twitter: { card: 'summary_large_image', title: 'هديتي', description: 'هدية رقمية تفتح في اللحظة اللي تختارها.' },
+  robots: { index: true, follow: true },
+};
+
+export const viewport: Viewport = {
+  themeColor: '#0C121E',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="ar" dir="rtl" className={`${plex.variable} ${alex.variable}`}>
+      <body className="min-h-screen bg-navy font-sans antialiased">{children}</body>
+    </html>
+  );
+}
