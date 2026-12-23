@@ -190,6 +190,7 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
                 className={`rounded-full px-8 py-3 text-[14.5px] font-semibold text-navy shadow-gold transition-transform duration-300 ${
                   surrendered ? 'opacity-60' : ''
                 }`}
+                style={{ backgroundImage: 'linear-gradient(180deg,#F0CD86 0%,#E0B04A 45%,#CF9A34 100%)' }}
                 // eslint-disable-next-line react/no-unknown-property
               >
                 {surrendered ? 'خلاص مفيش فايدة 🤍' : 'أكيد'}
