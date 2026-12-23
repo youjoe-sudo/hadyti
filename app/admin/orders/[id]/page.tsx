@@ -6,7 +6,7 @@ import { signedUrl } from '@/lib/storage';
 import { BRAND, PACKAGES, SONGS, STATUS_FLOW, STATUS_META, packageById } from '@/lib/brand';
 import { egp } from '@/lib/format';
 import { formatCairoDateTime, utcToCairoInput } from '@/lib/cairo';
-import { regenerateLink, setStatus, updateOrder, uploadSong } from '../../actions';
+import { blockBuyer, cancelOrder, regenerateLink, reopenOrder, setStatus, updateOrder, uploadSong } from '../../actions';
 import CopyButton from '@/components/CopyButton';
 import type { Order, OrderPhoto } from '@/lib/types';
 
@@ -66,6 +66,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
               <p>من: <span className="text-cream/80">{order.buyer_name}</span></p>
               <p>موبايل: <a href={`tel:${order.buyer_phone}`} dir="ltr" className="text-cream/80">{order.buyer_phone}</a></p>
               <p>اتعمل: {formatCairoDateTime(order.created_at)}</p>
+              <p>IP: <span dir="ltr" className="text-cream/70">{order.buyer_ip ?? '—'}</span></p>
               <p>فتحت: {order.gift_opened_at ? formatCairoDateTime(order.gift_opened_at) : 'لسه'}</p>
             </div>
           </div>
@@ -87,8 +88,12 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
             )}
           </div>
 
-          <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
-            <p className="mb-3 text-[11.5px] text-cream/40">صور الهدية ({photos.length})</p>
+          <details className="group rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-[12.5px] text-cream/60">
+              <span>صور الهدية ({photos.length})</span>
+              <span className="text-cream/30 transition-transform group-open:rotate-180">▾</span>
+            </summary>
+            <div className="mt-3">
             {photos.length === 0 ? (
               <p className="text-[12.5px] text-cream/30">مفيش صور.</p>
             ) : (
@@ -101,7 +106,8 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                 ))}
               </div>
             )}
-          </div>
+            </div>
+          </details>
 
           <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
             <p className="mb-3 text-[11.5px] text-cream/40">الأغنية</p>
@@ -145,6 +151,31 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
             </p>
           </div>
 
+          <div className="rounded-2xl border border-[#8C2F39]/40 bg-[#8C2F39]/[0.06] p-5">
+            <p className="mb-2 text-[11.5px] text-cream/45">رفض الطلب أو حجب المشتري</p>
+            {order.status === 'cancelled' ? (
+              <div>
+                <p className="text-[12.5px] text-[#E6A3A9]">مرفوضة — {order.cancel_reason}</p>
+                <form action={reopenOrder} className="mt-3">
+                  <input type="hidden" name="id" value={order.id} />
+                  <button className="rounded-xl border border-white/15 px-3 py-1.5 text-[11.5px] text-cream/60 hover:text-cream">رجّع الطلب</button>
+                </form>
+              </div>
+            ) : (
+              <form action={cancelOrder} className="space-y-2">
+                <input type="hidden" name="id" value={order.id} />
+                <input name="reason" required placeholder="سبب الرفض (هيوصل للمشتري)" className="field !py-2 text-[12.5px]" />
+                <button className="w-full rounded-xl border border-[#8C2F39]/60 bg-[#8C2F39]/20 py-2 text-[12px] text-[#E6A3A9]">ارفض الطلب</button>
+              </form>
+            )}
+            <form action={blockBuyer} className="mt-4 space-y-2 border-t border-white/10 pt-3">
+              <input type="hidden" name="phone" value={order.buyer_phone} />
+              <input type="hidden" name="ip" value={order.buyer_ip ?? 'unknown'} />
+              <input name="reason" required placeholder="سبب الحجب" className="field !py-2 text-[12.5px]" />
+              <button className="w-full rounded-xl border border-white/15 py-2 text-[12px] text-cream/60 hover:text-cream">احجب المشتري (رقم + IP)</button>
+            </form>
+          </div>
+
           <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
             <p className="mb-3 text-[11.5px] text-cream/45">لينك الهدية</p>
             {giftUrl ? (
@@ -172,9 +203,13 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
             )}
           </div>
 
-          <form action={updateOrder} className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
+          <details className="group rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between text-[12.5px] text-cream/60">
+              <span>تعديل الهدية</span>
+              <span className="text-cream/30 transition-transform group-open:rotate-180">▾</span>
+            </summary>
+          <form action={updateOrder} className="mt-4">
             <input type="hidden" name="id" value={order.id} />
-            <p className="mb-4 text-[11.5px] text-cream/45">تعديل الهدية</p>
 
             <div className="space-y-3">
               <div>
@@ -225,6 +260,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
 
             <button className="btn-gold mt-4 w-full !py-2.5 !text-[13px]">احفظ التعديلات</button>
           </form>
+          </details>
         </div>
       </div>
     </div>

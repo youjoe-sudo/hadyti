@@ -16,6 +16,8 @@ export type Order = {
   gift_slug: string | null;
   gift_opened_at: string | null;
   proof_path: string | null;
+  cancel_reason: string | null;
+  buyer_ip: string | null;
   admin_notes: string | null;
   created_at: string;
   updated_at: string;

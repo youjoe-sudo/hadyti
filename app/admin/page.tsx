@@ -5,6 +5,7 @@ import { STATUS_FLOW, STATUS_META, packageById, type OrderStatus } from '@/lib/b
 import { egp } from '@/lib/format';
 import { formatShortDateTime } from '@/lib/cairo';
 import { signOut } from './actions';
+import AdminNav from '@/components/AdminNav';
 import type { Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +40,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { q?: 
             <span className="text-[14px] font-semibold text-cream">لوحة هديتي</span>
           </div>
           <div className="flex items-center gap-3">
+            <AdminNav active="orders" />
             <Link href="/" className="text-[12.5px] text-cream/40 hover:text-cream">الموقع</Link>
             <form action={signOut}>
               <button className="text-[12.5px] text-cream/40 hover:text-cream">خروج</button>

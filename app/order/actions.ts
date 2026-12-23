@@ -4,6 +4,7 @@ import { serviceClient } from '@/lib/supabase';
 import { cairoWallTimeToUtc } from '@/lib/cairo';
 import { isValidEgyptPhone, normalizePhone } from '@/lib/format';
 import { packageById, songById } from '@/lib/brand';
+import { clientIp } from '@/lib/ip';
 
 const MAX_PHOTOS = 6;
 const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
@@ -49,6 +50,17 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
   }
 
   const db = serviceClient();
+  const ip = clientIp();
+
+  const { data: blocked } = await db
+    .from('blocks')
+    .select('id')
+    .eq('phone', normalizePhone(phoneRaw))
+    .eq('ip', ip)
+    .limit(1);
+  if (blocked && blocked.length) {
+    return { ok: false, error: 'مش قادرين نستقبل طلب جديد من الرقم ده. كلمنا على واتساب.' };
+  }
 
   const { data: order, error } = await db
     .from('orders')
@@ -62,6 +74,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       amount: pkg.price,
       open_at: openAt.toISOString(),
       status: 'new',
+      buyer_ip: ip,
     })
     .select('id, code')
     .single();

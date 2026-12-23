@@ -34,8 +34,10 @@ export default async function TrackOrderPage({ params }: { params: { code: strin
         </p>
 
         {cancelled ? (
-          <div className="mt-8 rounded-2xl border border-[#8C2F39]/50 bg-[#8C2F39]/10 p-5 text-[13.5px] text-[#E6A3A9]">
-            الطلب ده اتلغى. لو في حاجة غلط كلمنا.
+          <div className="mt-8 rounded-2xl border border-[#8C2F39]/50 bg-[#8C2F39]/10 p-5">
+            <p className="text-[14px] font-semibold text-[#E6A3A9]">الطلب ده مرفوض</p>
+            {order.cancel_reason && <p className="mt-2 text-[13px] leading-relaxed text-cream/70">السبب: {order.cancel_reason}</p>}
+            <Link href={`/support?code=${order.code}`} className="btn-ghost mt-4 !py-2.5 !text-[12.5px]">كلمنا عن الطلب</Link>
           </div>
         ) : (
           <div className="mt-9">
@@ -88,6 +90,13 @@ export default async function TrackOrderPage({ params }: { params: { code: strin
 
         {order.status === 'new' && (
           <Link href={`/pay/${order.code}`} className="btn-ghost mt-8 w-full">كمّل الدفع</Link>
+        )}
+
+        {!cancelled && (
+          <div className="mt-6 rounded-2xl border border-white/10 bg-navy-soft/40 p-4 text-center">
+            <p className="text-[12.5px] text-cream/50">عندك استفسار؟ افتح تذكرة وهنرد عليك هنا.</p>
+            <Link href={`/support?code=${order.code}`} className="mt-2 inline-block text-[12.5px] text-gold-light hover:underline">افتح تذكرة دعم</Link>
+          </div>
         )}
       </div>
     </div>

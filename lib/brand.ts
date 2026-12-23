@@ -81,7 +81,7 @@ export const STATUS_META: Record<OrderStatus, { label: string; className: string
   building: { label: 'قيد التجهيز', className: 'bg-[#4B6BB7]/15 text-[#A9BEEB] border-[#4B6BB7]/40' },
   ready: { label: 'جاهزة', className: 'bg-[#2E7D5B]/20 text-[#9BE0BE] border-[#2E7D5B]/50' },
   delivered: { label: 'اتسلمت', className: 'bg-cream/10 text-cream-dim border-cream/20' },
-  cancelled: { label: 'ملغي', className: 'bg-[#8C2F39]/20 text-[#E6A3A9] border-[#8C2F39]/50' },
+  cancelled: { label: 'مرفوضة', className: 'bg-[#8C2F39]/20 text-[#E6A3A9] border-[#8C2F39]/50' },
 };
 
 export type Song = { id: string; title: string; artist: string };

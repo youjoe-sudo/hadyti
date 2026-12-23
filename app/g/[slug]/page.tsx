@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { serviceClient } from '@/lib/supabase';
 import { signedUrl } from '@/lib/storage';
 import { songById } from '@/lib/brand';
-import { formatCairoDateTime } from '@/lib/cairo';
+import { formatCairoDateTime, formatCairoDate, formatCairoTime } from '@/lib/cairo';
 import type { Order, OrderPhoto } from '@/lib/types';
 import GiftLocked from './GiftLocked';
 import GiftExperience from './GiftExperience';
@@ -41,7 +41,22 @@ export default async function GiftPage({ params }: { params: { slug: string } })
         recipient={order.recipient_name}
         buyer={order.buyer_name}
         openAtLabel={openAtLabel}
+        openDateLabel={formatCairoDate(order.open_at)}
+        openTimeLabel={formatCairoTime(order.open_at)}
         target={order.open_at}
+      />
+    );
+  }
+
+  const custom = (order as Order & { gift_mode?: string }).gift_mode === 'custom';
+  if (custom) {
+    const entry = (order as Order & { custom_entry?: string | null }).custom_entry ?? 'index.html';
+    return (
+      <iframe
+        src={`/api/custom/${order.gift_slug}/${entry}`}
+        sandbox="allow-scripts allow-popups allow-forms allow-modals"
+        className="h-screen w-screen border-0"
+        title={`هدية لـ ${order.recipient_name}`}
       />
     );
   }

@@ -29,7 +29,3 @@ NEXT_PUBLIC_SITE_URL=
 npm install
 npm run dev
 ```
-
-## Deploy
-Live on Vercel: https://hadyti.vercel.app
-

@@ -153,3 +153,107 @@ export async function uploadSong(formData: FormData) {
   await db.from('orders').update({ song_audio_path: path, updated_at: new Date().toISOString() }).eq('id', id);
   revalidatePath(`/admin/orders/${id}`);
 }
+
+export async function cancelOrder(formData: FormData) {
+  await guard();
+  const id = String(formData.get('id'));
+  const reason = String(formData.get('reason') ?? '').trim();
+  if (!reason) return;
+  const db = serviceClient();
+  await db
+    .from('orders')
+    .update({ status: 'cancelled', cancel_reason: reason, updated_at: new Date().toISOString() })
+    .eq('id', id);
+  revalidatePath('/admin');
+  revalidatePath(`/admin/orders/${id}`);
+}
+
+export async function reopenOrder(formData: FormData) {
+  await guard();
+  const id = String(formData.get('id'));
+  const db = serviceClient();
+  await db.from('orders').update({ status: 'new', cancel_reason: null, updated_at: new Date().toISOString() }).eq('id', id);
+  revalidatePath('/admin');
+  revalidatePath(`/admin/orders/${id}`);
+}
+
+export async function blockBuyer(formData: FormData) {
+  await guard();
+  const phone = String(formData.get('phone') ?? '').trim();
+  const ip = String(formData.get('ip') ?? '').trim();
+  const reason = String(formData.get('reason') ?? '').trim();
+  if (!phone || !reason) return;
+  const db = serviceClient();
+  const { error } = await db.from('blocks').insert({ phone, ip: ip || 'unknown', reason });
+  if (error) console.error('block insert', error);
+  revalidatePath('/admin/team');
+}
+
+export async function unblockBuyer(formData: FormData) {
+  await guard();
+  const id = String(formData.get('id'));
+  const db = serviceClient();
+  await db.from('blocks').delete().eq('id', id);
+  revalidatePath('/admin/team');
+}
+
+export async function addAdmin(formData: FormData) {
+  await guard();
+  const email = String(formData.get('email') ?? '').trim().toLowerCase();
+  const password = String(formData.get('password') ?? '');
+  if (!email || password.length < 8) return;
+  const db = serviceClient();
+  const { data: created, error } = await db.auth.admin.createUser({ email, password, email_confirm: true });
+  let userId = created?.user?.id;
+  if (error || !userId) {
+    const { data: list } = await db.auth.admin.listUsers({ page: 1, perPage: 200 });
+    const found = list?.users?.find((u) => u.email?.toLowerCase() === email);
+    userId = found?.id;
+  }
+  if (!userId) {
+    console.error('addAdmin failed', error);
+    return;
+  }
+  await db.from('admins').upsert({ user_id: userId, email }, { onConflict: 'user_id' });
+  revalidatePath('/admin/team');
+}
+
+export async function removeAdmin(formData: FormData) {
+  const me = await getAdminUser();
+  if (!me) throw new Error('unauthorized');
+  const userId = String(formData.get('user_id'));
+  if (userId === me.id) return;
+  const db = serviceClient();
+  await db.from('admins').delete().eq('user_id', userId);
+  revalidatePath('/admin/team');
+}
+
+export async function replyTicket(formData: FormData) {
+  await guard();
+  const ticketId = String(formData.get('ticket_id'));
+  const body = String(formData.get('body') ?? '').trim();
+  if (!body) return;
+  const db = serviceClient();
+  const { data: ticket } = await db.from('tickets').select('unread_for_buyer, status').eq('id', ticketId).single();
+  await db.from('ticket_messages').insert({ ticket_id: ticketId, author: 'admin', body });
+  await db
+    .from('tickets')
+    .update({
+      unread_for_buyer: (ticket?.unread_for_buyer ?? 0) + 1,
+      unread_for_admin: 0,
+      last_message_at: new Date().toISOString(),
+    })
+    .eq('id', ticketId);
+  revalidatePath('/admin/tickets');
+  revalidatePath(`/admin/tickets/${ticketId}`);
+}
+
+export async function setTicketStatus(formData: FormData) {
+  await guard();
+  const ticketId = String(formData.get('ticket_id'));
+  const status = String(formData.get('status'));
+  const db = serviceClient();
+  await db.from('tickets').update({ status }).eq('id', ticketId);
+  revalidatePath('/admin/tickets');
+  revalidatePath(`/admin/tickets/${ticketId}`);
+}

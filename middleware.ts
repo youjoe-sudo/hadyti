@@ -26,7 +26,7 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user || user.email !== process.env.ADMIN_EMAIL) {
+  if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = '/admin/login';
     url.search = '';
