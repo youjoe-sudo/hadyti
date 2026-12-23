@@ -62,14 +62,6 @@ export default async function GiftPage({ params }: { params: { slug: string } })
   }
 
   const db = serviceClient();
-  await db
-    .from('orders')
-    .update({
-      gift_opened_at: order.gift_opened_at ?? new Date().toISOString(),
-      gift_open_count: (order as Order & { gift_open_count?: number }).gift_open_count ?? 1,
-    })
-    .eq('id', order.id)
-    .then(() => null);
 
   const { data: photoRows, error: photosError } = await db
     .from('order_photos')
@@ -95,6 +87,16 @@ export default async function GiftPage({ params }: { params: { slug: string } })
   const audioUrl = order.song_audio_path
     ? `${base}/storage/v1/object/public/songs/${order.song_audio_path}`
     : null;
+
+  // best-effort open log, never in the read path
+  void db
+    .from('orders')
+    .update({
+      gift_opened_at: order.gift_opened_at ?? new Date().toISOString(),
+      gift_open_count: (order as Order & { gift_open_count?: number }).gift_open_count ?? 1,
+    })
+    .eq('id', order.id)
+    .then(() => null, () => null);
 
   return (
     <>
