@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { serviceClient } from '@/lib/supabase';
-import { signedUrl } from '@/lib/storage';
+
 import { songById } from '@/lib/brand';
 import { formatCairoDateTime, formatCairoDate, formatCairoTime } from '@/lib/cairo';
 import type { Order, OrderPhoto } from '@/lib/types';
@@ -77,12 +77,15 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     .eq('order_id', order.id)
     .order('position', { ascending: true });
 
-  const photos = (
-    await Promise.all(((photoRows ?? []) as OrderPhoto[]).map((p) => signedUrl('gift-photos', p.storage_path, 7200)))
-  ).filter((u): u is string => Boolean(u));
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
+  const photos = ((photoRows ?? []) as OrderPhoto[]).map(
+    (p) => `${base}/storage/v1/object/public/gift-photos/${p.storage_path}`
+  );
 
   const song = songById(order.song_id);
-  const audioUrl = await signedUrl('songs', order.song_audio_path, 7200);
+  const audioUrl = order.song_audio_path
+    ? `${base}/storage/v1/object/public/songs/${order.song_audio_path}`
+    : null;
 
   return (
     <GiftExperience
