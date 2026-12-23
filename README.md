@@ -31,4 +31,4 @@ npm run dev
 ```
 
 ## Deploy
-Live on Vercel — production deployment.
+Live on Vercel: https://hadyti.vercel.app
