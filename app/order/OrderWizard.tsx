@@ -324,7 +324,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
           <div>
             <h1 className="font-display text-[26px] font-semibold text-cream">ذكريات تحبها تفتكرها</h1>
             <p className="mt-2 text-[13.5px] text-cream/45">
-              صور أو فيديوهات — لحد {maxPhotos}. انت اللي بتختار كام واحدة تحب تحطها. اختياري، بس بتفرق كتير.
+              صور أو فيديوهات — لحد ١٢. انت اللي بتختار كام واحدة تحب تحطها. اختياري، بس بتفرق كتير.
             </p>
 
             <input
@@ -340,7 +340,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
               {photos.map((p, i) => (
                 <div key={p.url} className="group relative aspect-square overflow-hidden rounded-2xl border border-white/10">
                   {p.kind === 'video' ? (
-                    <video src={p.url} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                    <video src={`${p.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
                   ) : (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={p.url} alt={p.name} className="h-full w-full object-cover" />

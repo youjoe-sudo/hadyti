@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import VintagePlayer from '@/components/VintagePlayer';
+import GiftVideo from '@/components/GiftVideo';
 import Heart from '@/components/Heart';
 
 type Photo = { url: string; month: string; kind?: 'image' | 'video' };
@@ -30,13 +32,10 @@ const DODGES = [
 
 export default function GiftExperience({ theme, fontCls, recipient, buyer, message, photos, songTitle, songArtist, audioUrl }: Props) {
   const [phase, setPhase] = useState<Phase>('closed');
-  const [playing, setPlaying] = useState(false);
-  const [progress, setProgress] = useState(0);
   const [dodges, setDodges] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [line, setLine] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
-  const audioRef = useRef<HTMLAudioElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -59,14 +58,6 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  useEffect(() => {
-    if (!opened || !audioUrl) return;
-    const a = audioRef.current;
-    if (!a) return;
-    a.volume = 0.8;
-    a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-  }, [opened, audioUrl]);
-
   function openGift() {
     if (phase !== 'closed') return;
     const at = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms * speed));
@@ -75,16 +66,6 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
     at(1750, () => setPhase('grow'));
     at(2900, () => setPhase('unfold'));
     at(3350, () => setPhase('open'));
-  }
-
-  function toggleAudio() {
-    const a = audioRef.current;
-    if (!a) return;
-    if (a.paused) a.play().then(() => setPlaying(true)).catch(() => {});
-    else {
-      a.pause();
-      setPlaying(false);
-    }
   }
 
   function dodge() {
@@ -121,17 +102,6 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
       }
     >
       <div className="gift-stars pointer-events-none fixed inset-0" />
-      {audioUrl && (
-        <audio
-          ref={audioRef}
-          src={audioUrl}
-          loop
-          onTimeUpdate={(e) => {
-            const a = e.currentTarget;
-            if (a.duration) setProgress(a.currentTime / a.duration);
-          }}
-        />
-      )}
 
       {/* ── envelope: flap opens, letter slides out, grows, unfolds ── */}
       <div
@@ -217,7 +187,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
                 <p
                   key={i}
                   className={`write-in ${fontCls} text-[18px] leading-[44px] text-[var(--g-paper-text)]`}
-                  style={{ animationDelay: `${opened ? 1.1 + i * 1.15 : 0}s`, animationFillMode: 'forwards' }}
+                  style={{ animationDelay: `${opened ? 1.5 + i * 0.95 : 0}s`, animationFillMode: 'forwards' }}
                 >
                   {l}
                 </p>
@@ -226,7 +196,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
             <p
               className={`write-in mt-1 mr-1 text-left ${fontCls} text-[26px] leading-[44px] text-[var(--g-paper-text)]`}
               style={{
-                animationDelay: `${opened ? 1.1 + lines.length * 1.15 : 0}s`,
+                animationDelay: `${opened ? 1.5 + lines.length * 0.95 : 0}s`,
                 transform: 'rotate(-3deg)',
                 animationFillMode: 'forwards',
               }}
@@ -252,13 +222,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
               {photos.map((p, i) => (
                 <figure key={p.url} className="polaroid shrink-0 snap-center" style={{ transform: `rotate(${i % 2 === 0 ? -2.4 : 2.1}deg)` }}>
                   {p.kind === 'video' ? (
-                    <video
-                      src={p.url}
-                      controls
-                      playsInline
-                      preload="metadata"
-                      className="h-[320px] w-[250px] bg-black object-cover"
-                    />
+                    <GiftVideo src={p.url} caption={p.month} />
                   ) : (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={p.url} alt="" className="h-[320px] w-[250px] object-cover" loading={i < 2 ? 'eager' : 'lazy'} />
@@ -330,27 +294,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
       </section>
 
       {/* ── music ────────────────────────────────── */}
-      {audioUrl && (
-        <button
-          type="button"
-          onClick={toggleAudio}
-          aria-label={playing ? 'وقّف الموسيقى' : 'شغّل الموسيقى'}
-          className="fixed bottom-5 left-5 z-30 grid h-11 w-11 place-items-center rounded-full border border-[var(--g-accent)]/35 bg-[#1A0A0F]/80 text-[var(--g-accent)] backdrop-blur transition-colors hover:border-[var(--g-accent)]/70"
-          title={`${songTitle} — ${songArtist}`}
-        >
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-            {playing ? (
-              <>
-                <rect x="6" y="5" width="4" height="14" rx="1" />
-                <rect x="14" y="5" width="4" height="14" rx="1" />
-              </>
-            ) : (
-              <path d="M8 5v14l11-7z" />
-            )}
-          </svg>
-          <span className="pointer-events-none absolute inset-0 rounded-full" style={{ boxShadow: `0 0 0 1.5px rgba(224,176,74,${0.15 + progress * 0.6})` }} />
-        </button>
-      )}
+      {audioUrl && <VintagePlayer src={audioUrl} title={songTitle} artist={songArtist} autoPlay={opened} />}
     </div>
   );
 }
