@@ -4,7 +4,9 @@ import AdminNav from '@/components/AdminNav';
 import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 import { listAllSongs } from '@/lib/songs';
-import { addLibrarySong, deleteLibrarySong, toggleLibrarySong, updateLibrarySong } from './actions';
+import AddSongForm from '@/components/admin/AddSongForm';
+import ReplaceSongAudio from '@/components/admin/ReplaceSongAudio';
+import { deleteLibrarySong, toggleLibrarySong, updateLibrarySong } from './actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'مكتبة الأغاني', robots: { index: false, follow: false } };
@@ -59,33 +61,9 @@ export default async function SongsPage({ searchParams }: { searchParams?: { err
         )}
 
         {/* add */}
-        <form
-          action={addLibrarySong}
-          className="mt-6 rounded-2xl border border-gold/25 bg-gradient-to-b from-gold/[0.06] to-transparent p-5"
-        >
-          <p className="text-[14px] font-semibold text-cream">ضيف أغنية جديدة</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="field-label" htmlFor="title">اسم الأغنية</label>
-              <input id="title" name="title" required maxLength={60} placeholder="مثال: تملي معاك" className="field !py-2.5 text-[13px]" />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="artist">اسم المغني (اختياري)</label>
-              <input id="artist" name="artist" maxLength={60} placeholder="اختياري" className="field !py-2.5 text-[13px]" />
-            </div>
-            <div>
-              <label className="field-label" htmlFor="audio">ملف الأغنية</label>
-              <input id="audio" name="audio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" required aria-label="ملف الأغنية الجديدة" className="field !py-2 text-[12.5px] file:mr-3 file:rounded-lg file:border-0 file:bg-gold/15 file:px-3 file:py-1.5 file:text-[12px] file:text-gold-light" />
-              <p className="mt-1 text-[11px] text-cream/30">MP3 أو M4A أو WAV — لحد ٢٠ ميجا.</p>
-            </div>
-            <div>
-              <label className="field-label" htmlFor="sort">الترتيب (اختياري)</label>
-              <input id="sort" name="sort" type="number" min={1} placeholder="آخر القايمة" className="field num !py-2.5 text-[13px]" />
-            </div>
-          </div>
-          <AdminSubmit className="btn-gold mt-4 !py-2.5 !text-[13px]">ضيف الأغنية</AdminSubmit>
-          <p className="mt-2 text-[11px] text-cream/25">بيتحفظ على طول، والأغنية بتظهر في القايمة من غير أي خطوة تانية.</p>
-        </form>
+        <div className="mt-6">
+          <AddSongForm />
+        </div>
 
         {/* library */}
         <div className="mt-7 space-y-2.5">
@@ -118,7 +96,7 @@ export default async function SongsPage({ searchParams }: { searchParams?: { err
                     ) : (
                       <span className="text-[11.5px] text-[#E6A3A9]">مفيش ملف صوت — ارفع واحد</span>
                     )}
-                    <input name="audio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" aria-label={`استبدل ملف ${s.title}`} className="text-[11.5px] text-cream/50 file:mr-2 file:rounded-lg file:border-0 file:bg-white/10 file:px-2.5 file:py-1 file:text-[11px] file:text-cream/70" />
+                    <ReplaceSongAudio id={s.id} title={s.title} />
                     <AdminSubmit className="btn-ghost !px-4 !py-1.5 !text-[12px]">حفظ التعديل</AdminSubmit>
                     <span className="text-[11px] text-cream/30">{used > 0 ? `مستخدمة في ${used} طلب` : 'مش مستخدمة'}</span>
                   </div>
