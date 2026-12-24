@@ -224,14 +224,15 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
               type="button"
               onMouseEnter={dodge}
               onClick={dodge}
-              style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
-              className={`rounded-full px-8 py-3 font-serifAr text-[15px] text-[#2A1A0E] shadow-[0_18px_40px_-18px_rgba(224,176,74,0.7)] transition-transform duration-500 ${
-                surrendered ? 'opacity-70' : ''
+              style={{
+                transform: `translate(${offset.x}px, ${offset.y}px)`,
+                backgroundImage: 'linear-gradient(180deg,#F3D79A,#D8A63F)',
+              }}
+              className={`rounded-full px-9 py-3 font-serifAr text-[15px] font-semibold text-[#2A1A0E] shadow-[0_18px_40px_-16px_rgba(224,176,74,0.65)] transition-transform duration-500 ${
+                surrendered ? 'opacity-75' : ''
               }`}
             >
-              <span style={{ backgroundImage: 'linear-gradient(180deg,#F3D79A,#D8A63F)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
-                {surrendered ? 'خلاص… مفيش فايدة 🤍' : 'هفكر'}
-              </span>
+              {surrendered ? 'خلاص… مفيش فايدة 🤍' : 'هفكر'}
             </button>
           </div>
 
