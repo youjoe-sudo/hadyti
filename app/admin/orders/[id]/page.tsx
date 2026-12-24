@@ -16,7 +16,8 @@ export const metadata = { title: 'تفاصيل الطلب', robots: { index: fal
 export default async function AdminOrderPage({ params }: { params: { id: string } }) {
   await requireAdmin();
   const db = serviceClient();
-  const { data } = await db.from('orders').select(ORDER_COLS).eq('id', params.id).maybeSingle();
+  const ADMIN_ORDER_COLS = ORDER_COLS.replace(', message', '');
+  const { data } = await db.from('orders').select(ADMIN_ORDER_COLS).eq('id', params.id).maybeSingle();
   if (!data) notFound();
   const order = data as Order;
 
@@ -73,7 +74,9 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
 
           <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
             <p className="mb-2 text-[11.5px] text-cream/40">الرسالة</p>
-            <p className="whitespace-pre-wrap text-[14px] leading-[2] text-cream/85">{order.message}</p>
+            <p className="text-[13px] leading-relaxed text-cream/45">
+              الرسالة خاصة — بتظهر في الهدية بس، ومش بتتعرض هنا للفريق.
+            </p>
           </div>
 
           <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
@@ -215,9 +218,8 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                   <input name="buyer_phone" defaultValue={order.buyer_phone} dir="ltr" className="field !py-2.5 text-[13px]" />
                 </div>
               </div>
-              <div>
-                <label className="field-label">الرسالة</label>
-                <textarea name="message" defaultValue={order.message} className="field min-h-[120px] resize-none !py-2.5 text-[13px] leading-relaxed" />
+              <div className="rounded-xl border border-white/10 bg-navy/30 px-3 py-2.5">
+                <p className="text-[11.5px] text-cream/45">الرسالة مخفية عن الفريق، ومش بتتعدل من هنا.</p>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>

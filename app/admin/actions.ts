@@ -126,7 +126,8 @@ export async function updateOrder(formData: FormData) {
   const recipient = String(formData.get('recipient_name') ?? '').trim();
   const buyer = String(formData.get('buyer_name') ?? '').trim();
   const phone = String(formData.get('buyer_phone') ?? '').trim();
-  const message = String(formData.get('message') ?? '').trim();
+  const messageRaw = formData.get('message');
+  const message = messageRaw === null ? null : String(messageRaw).trim();
   const songId = String(formData.get('song_id') ?? '').trim();
   const packageId = String(formData.get('package_id') ?? '').trim();
   const openAtRaw = String(formData.get('open_at') ?? '').trim();
@@ -136,7 +137,7 @@ export async function updateOrder(formData: FormData) {
   const pkg = packageById(packageId);
   const openAt = cairoWallTimeToUtc(openAtRaw);
 
-  if (!recipient || !message || !songById(songId) || Number.isNaN(openAt.getTime())) return;
+  if (!recipient || !songById(songId) || Number.isNaN(openAt.getTime())) return;
 
   await db
     .from('orders')
@@ -144,7 +145,7 @@ export async function updateOrder(formData: FormData) {
       recipient_name: recipient,
       buyer_name: buyer,
       buyer_phone: phone,
-      message,
+      ...(message ? { message } : {}),
       song_id: songId,
       package_id: pkg.id,
       amount: pkg.price,
