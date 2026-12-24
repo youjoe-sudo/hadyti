@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { serviceClient } from '@/lib/supabase';
 
-import { songById } from '@/lib/brand';
+import { getSong } from '@/lib/songs';
 import { formatCairoDateTime, formatCairoDate, formatCairoTime } from '@/lib/cairo';
 import { ORDER_COLS, type Order, type OrderPhoto } from '@/lib/types';
 import { giftCookieName, isUnlocked } from '@/lib/giftAuth';
@@ -22,6 +22,7 @@ type Loaded = {
   order: Order & { gift_password?: string | null; gift_font?: string | null; gift_theme?: string | null };
   photos: { url: string; caption: string | null; kind: 'image' | 'video' }[];
   audioUrl: string | null;
+  songTitle: string;
 };
 
 async function loadGift(slug: string): Promise<Loaded | null> {
@@ -46,8 +47,10 @@ async function loadGift(slug: string): Promise<Loaded | null> {
       caption: p.caption ?? null,
       kind: p.kind === 'video' ? ('video' as const) : ('image' as const),
     }));
-    const audioUrl = order.song_audio_path ? `${BASE}/storage/v1/object/public/songs/${order.song_audio_path}` : null;
-    return { order, photos: photoList, audioUrl };
+    const song = await getSong(order.song_id);
+    const songPath = order.song_audio_path ?? song?.audio_path ?? null;
+    const audioUrl = songPath ? `${BASE}/storage/v1/object/public/songs/${songPath}` : null;
+    return { order, photos: photoList, audioUrl, songTitle: song?.title ?? '' };
   } catch {
     return null;
   }
@@ -66,7 +69,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function GiftPage({ params }: { params: { slug: string } }) {
   const loaded = await loadGift(params.slug);
   if (!loaded) notFound();
-  const { order, photos, audioUrl } = loaded;
+  const { order, photos, audioUrl, songTitle } = loaded;
 
   const cookieValue = cookies().get(giftCookieName(params.slug))?.value;
   if (!isUnlocked(params.slug, order.gift_password, cookieValue)) {
@@ -103,8 +106,6 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     );
   }
 
-  const song = songById(order.song_id);
-
   return (
     <GiftExperience
       recipient={order.recipient_name}
@@ -119,8 +120,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
           p.caption ??
           ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][i % 12],
       }))}
-      songTitle={order.song_upload_title || song?.title || ''}
-      songArtist={song?.artist ?? ''}
+      songTitle={order.song_upload_title || songTitle}
       audioUrl={audioUrl}
     />
   );

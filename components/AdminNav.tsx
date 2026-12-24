@@ -1,10 +1,11 @@
 import Link from 'next/link';
 
-export default function AdminNav({ active }: { active: 'orders' | 'tickets' | 'gifts' | 'settings' }) {
+export default function AdminNav({ active }: { active: 'orders' | 'tickets' | 'gifts' | 'songs' | 'settings' }) {
   const items = [
     { key: 'orders', href: '/admin', label: 'الطلبات' },
     { key: 'tickets', href: '/admin/tickets', label: 'التذاكر' },
     { key: 'gifts', href: '/admin/gifts', label: 'الهدايا' },
+    { key: 'songs', href: '/admin/songs', label: 'الأغاني' },
     { key: 'settings', href: '/admin/settings', label: 'الإعدادات' },
   ] as const;
 

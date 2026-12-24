@@ -15,7 +15,6 @@ type Props = {
   message: string;
   photos: Photo[];
   songTitle: string;
-  songArtist: string;
   audioUrl: string | null;
 };
 
@@ -30,7 +29,7 @@ const DODGES = [
   'جرّب تاني بعد شوية',
 ];
 
-export default function GiftExperience({ theme, fontCls, recipient, buyer, message, photos, songTitle, songArtist, audioUrl }: Props) {
+export default function GiftExperience({ theme, fontCls, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
   const [phase, setPhase] = useState<Phase>('closed');
   const [dodges, setDodges] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });

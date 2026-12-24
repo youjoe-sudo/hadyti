@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { PACKAGES, SONGS, packageById, type PackageId } from '@/lib/brand';
+import { PACKAGES, packageById, type PackageId } from '@/lib/brand';
 import { THEMES, GIFT_FONTS } from '@/lib/giftLook';
 import { compressImage } from '@/lib/compress';
 import { egp, isValidEgyptPhone } from '@/lib/format';
@@ -77,7 +77,9 @@ function defaultOpenAt() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T20:00`;
 }
 
-export default function OrderWizard({ initialPackage }: { initialPackage?: string }) {
+type WizardSong = { id: string; title: string; artist: string };
+
+export default function OrderWizard({ initialPackage, songs }: { initialPackage?: string; songs: WizardSong[] }) {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -105,7 +107,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
   const [songPlaying, setSongPlaying] = useState(false);
 
   const pkgData = packageById(pkg);
-  const song = SONGS.find((s) => s.id === songId);
+  const song = songs.find((s) => s.id === songId);
 
   useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.url)), [photos]);
 
@@ -656,7 +658,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
             </div>
 
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-              {SONGS.map((s) => {
+              {songs.map((s) => {
                 const active = s.id === songId && !songUpload;
                 return (
                   <button
@@ -675,7 +677,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
                     </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[13.5px] font-medium text-cream">{s.title}</span>
-                      <span className="block text-[11px] text-cream/40">{s.artist}</span>
+                      {s.artist ? <span className="block text-[11px] text-cream/40">{s.artist}</span> : null}
                     </span>
                   </button>
                 );

@@ -4,7 +4,8 @@ import { randomUUID } from 'crypto';
 import { serviceClient } from '@/lib/supabase';
 import { cairoWallTimeToUtc } from '@/lib/cairo';
 import { isValidEgyptPhone, normalizePhone } from '@/lib/format';
-import { packageById, songById } from '@/lib/brand';
+import { packageById } from '@/lib/brand';
+import { getSong } from '@/lib/songs';
 import { clientIp } from '@/lib/ip';
 
 const MAX_PROOF_BYTES = 8 * 1024 * 1024;
@@ -36,7 +37,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
     if (!/^drafts\/[0-9a-f]{32}\.(mp3|m4a|aac|wav|ogg|oga|mp4|webm|opus)$/i.test(songUploadPath)) {
       return { ok: false, error: 'ملف الأغنية مش مظبوط — ارفعه تاني.' };
     }
-  } else if (!songById(songId)) {
+  } else if (!(await getSong(songId))) {
     return { ok: false, error: 'اختار أغنية أو ارفع ملف من موبايلك.' };
   }
   const pkg = packageById(packageId);
