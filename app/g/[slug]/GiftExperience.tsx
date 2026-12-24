@@ -105,10 +105,21 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
           className="group relative mt-14 block"
           aria-label="افتح الهدية"
         >
-          <span className="relative block h-[150px] w-[230px] rounded-md bg-gradient-to-b from-[#F3E4C8] to-[#E4CFA6] shadow-[0_30px_70px_-30px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:-translate-y-1">
-            <span className="absolute inset-x-0 top-0 h-[75px] origin-top rounded-t-md bg-gradient-to-b from-[#F7EBD4] to-[#EBD8B4] transition-transform duration-700 group-hover:[transform:rotateX(28deg)]" />
-            <span className="absolute left-1/2 top-[62px] grid h-9 w-9 -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#C79A3E] to-[#9A6F22] shadow-inner">
-              <span className="font-serifEn text-[13px] text-[#3A2A10]">♥</span>
+          <span className="relative block h-[152px] w-[236px]">
+            <span className="absolute inset-0 rounded-md bg-gradient-to-b from-[#F3E4C8] to-[#E2CCA2] shadow-[0_34px_70px_-32px_rgba(0,0,0,0.95)] ring-1 ring-[#C9A961]/45" />
+            <span
+              className="absolute inset-0 rounded-md opacity-70"
+              style={{
+                backgroundImage:
+                  'linear-gradient(135deg, transparent 49.5%, rgba(150,110,50,0.35) 50%, transparent 50.5%), linear-gradient(225deg, transparent 49.5%, rgba(150,110,50,0.35) 50%, transparent 50.5%)',
+              }}
+            />
+            <span
+              className="absolute inset-x-0 top-0 h-[92px] origin-top rounded-t-md bg-gradient-to-b from-[#FBF1DC] to-[#E8D3AC] shadow-[0_10px_18px_-10px_rgba(90,60,20,0.65)] transition-transform duration-700 group-hover:[transform:rotateX(32deg)]"
+              style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }}
+            />
+            <span className="absolute left-1/2 top-[74px] grid h-10 w-10 -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#D2A54B] to-[#8F6618] shadow-[0_2px_6px_rgba(60,35,0,0.5)] ring-1 ring-[#F3D79A]/40">
+              <span className="font-serifEn text-[14px] text-[#3A2A10]">♥</span>
             </span>
           </span>
         </button>
