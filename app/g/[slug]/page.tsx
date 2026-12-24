@@ -80,7 +80,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     return (
       <GiftLocked
         recipient={order.recipient_name}
-        buyer={order.buyer_name}
+        fontCls={fontById(order.gift_font).cls}
         openAtLabel={openAtLabel}
         openDateLabel={formatCairoDate(order.open_at)}
         openTimeLabel={formatCairoTime(order.open_at)}

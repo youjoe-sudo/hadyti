@@ -49,13 +49,13 @@ function FlipCard({ value, label }: { value: number; label: string }) {
 
 export default function GiftLocked({
   recipient,
-  buyer,
+  fontCls = 'font-ruqaa',
   openDateLabel,
   openTimeLabel,
   target,
 }: {
   recipient: string;
-  buyer: string;
+  fontCls?: string;
   openAtLabel?: string;
   openDateLabel?: string;
   openTimeLabel?: string;
@@ -84,8 +84,7 @@ export default function GiftLocked({
 
       <div className={`relative w-full max-w-lg text-center transition-all duration-[1600ms] ${ready ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
         <p className="font-marcellus text-[12px] uppercase tracking-[0.42em] text-[#D8B978]/70">a gift for</p>
-        <h1 className="mt-3 font-ruqaa text-[46px] leading-[1.35] text-[#F6EBD6] sm:text-[64px]">{recipient}</h1>
-        <p className="mt-3 font-kufi text-[13.5px] text-[#E3C9A0]/60">من {buyer}</p>
+        <h1 className={`mt-3 ${fontCls} text-[46px] leading-[1.35] text-[#F6EBD6] sm:text-[64px]`}>{recipient}</h1>
 
         <div className="mx-auto my-9 h-px w-24 bg-gradient-to-l from-transparent via-[#E0B04A]/50 to-transparent" />
 
