@@ -20,7 +20,7 @@ const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhw
 
 type Loaded = {
   order: Order & { gift_password?: string | null; gift_font?: string | null; gift_theme?: string | null };
-  photos: { url: string; caption: string | null }[];
+  photos: { url: string; caption: string | null; kind: 'image' | 'video' }[];
   audioUrl: string | null;
 };
 
