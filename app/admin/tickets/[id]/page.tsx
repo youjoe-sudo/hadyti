@@ -6,6 +6,8 @@ import { formatShortDateTime } from '@/lib/cairo';
 import { replyTicket, setTicketStatus } from '../../actions';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 export const metadata = { title: 'تذكرة', robots: { index: false, follow: false } };
 
 export default async function AdminTicketPage({ params }: { params: { id: string } }) {

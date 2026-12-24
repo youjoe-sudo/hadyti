@@ -5,6 +5,8 @@ import { postBuyerMessage } from '../actions';
 import { formatShortDateTime } from '@/lib/cairo';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 export const metadata = { title: 'محادثة الدعم', robots: { index: false, follow: false } };
 
 export default async function TicketPage({ params }: { params: { token: string } }) {

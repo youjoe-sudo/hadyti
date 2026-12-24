@@ -1,6 +1,7 @@
 'use server';
 
 import { redirect } from 'next/navigation';
+import { revalidatePath } from 'next/cache';
 import { randomBytes } from 'crypto';
 import { serviceClient } from '@/lib/supabase';
 import { isValidEgyptPhone, normalizePhone } from '@/lib/format';
@@ -68,6 +69,8 @@ export async function postBuyerMessage(formData: FormData): Promise<{ error: str
   if (ticket.status !== 'open') return { error: 'التذكرة مقفولة — مش هينفع ترد.' };
 
   await db.from('ticket_messages').insert({ ticket_id: ticket.id, author: 'buyer', body });
+  revalidatePath(`/support/${token}`);
+  revalidatePath(`/admin/tickets/${ticket.id}`);
   await db
     .from('tickets')
     .update({ unread_for_admin: (ticket.unread_for_admin ?? 0) + 1, last_message_at: new Date().toISOString() })

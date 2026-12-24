@@ -106,6 +106,7 @@ export async function setStatus(formData: FormData) {
 
   await db.from('orders').update(patch).eq('id', id);
   revalidatePath('/admin');
+  revalidatePath('/support');
   revalidatePath(`/admin/orders/${id}`);
 }
 
@@ -255,7 +256,11 @@ export async function replyTicket(formData: FormData) {
   const body = String(formData.get('body') ?? '').trim();
   if (!body) return;
   const db = serviceClient();
-  const { data: ticket } = await db.from('tickets').select('unread_for_buyer, status').eq('id', ticketId).single();
+  const { data: ticket } = await db
+    .from('tickets')
+    .select('unread_for_buyer, status, access_token')
+    .eq('id', ticketId)
+    .single();
   await db.from('ticket_messages').insert({ ticket_id: ticketId, author: 'admin', body });
   await db
     .from('tickets')
@@ -267,6 +272,8 @@ export async function replyTicket(formData: FormData) {
     .eq('id', ticketId);
   revalidatePath('/admin/tickets');
   revalidatePath(`/admin/tickets/${ticketId}`);
+  const token = (ticket as { access_token?: string } | null)?.access_token;
+  if (token) revalidatePath(`/support/${token}`);
 }
 
 export async function setTicketStatus(formData: FormData) {

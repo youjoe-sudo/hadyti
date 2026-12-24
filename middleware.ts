@@ -3,7 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (!pathname.startsWith('/admin') || pathname.startsWith('/admin/login') || pathname.startsWith('/admin/pw-reset')) {
+  if (!pathname.startsWith('/admin') || pathname.startsWith('/admin/login')) {
     return NextResponse.next();
   }
 
