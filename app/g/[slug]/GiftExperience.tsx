@@ -142,7 +142,7 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
         >
           {/* letter that comes out */}
           <span
-            className={`absolute left-1/2 top-1/2 block h-[150px] w-[220px] -translate-x-1/2 rounded-[3px] bg-[#FBF3E2] shadow-[0_20px_40px_-18px_rgba(0,0,0,0.8)] transition-all duration-[1000ms] ${
+            className={`absolute left-1/2 top-1/2 z-[2] block h-[150px] w-[220px] -translate-x-1/2 rounded-[3px] bg-[#FBF3E2] shadow-[0_20px_40px_-18px_rgba(0,0,0,0.8)] transition-all duration-[1000ms] ${
               phase === 'closed' || phase === 'flap'
                 ? 'translate-y-[6px] scale-[0.94] opacity-0'
                 : phase === 'slide'
@@ -173,8 +173,7 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
                 clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                 transform: phase === 'closed' ? 'rotateX(0deg)' : 'rotateX(-176deg)',
                 transitionTimingFunction: 'cubic-bezier(0.3, 0.9, 0.3, 1)',
-                zIndex: phase === 'closed' ? 3 : 1,
-                backfaceVisibility: 'hidden',
+                zIndex: 5,
               }}
             />
             <span className="absolute left-1/2 top-[86px] z-[4] grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#D2A54B] to-[#8F6618] shadow-[0_2px_6px_rgba(60,35,0,0.5)] ring-1 ring-[#F3D79A]/40">
