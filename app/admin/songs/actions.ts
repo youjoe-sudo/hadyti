@@ -55,7 +55,7 @@ function slugFor(title: string) {
   const base = title
     .trim()
     .toLowerCase()
-    .replace(/[^a-z0-9\u0600-\u06FF]+/g, '-')
+    .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 24);
   const tail = randomUUID().replace(/-/g, '').slice(0, 6);
