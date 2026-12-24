@@ -29,7 +29,7 @@ async function loadGift(slug: string): Promise<Loaded | null> {
     const db = serviceClient();
     const { data, error } = await db
       .from('orders')
-      .select(`${ORDER_COLS}, gift_password`)
+      .select(`${ORDER_COLS}, gift_password, gift_font, gift_theme`)
       .eq('gift_slug', slug)
       .maybeSingle();
     if (error || !data) return null;
