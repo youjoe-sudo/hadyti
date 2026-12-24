@@ -219,17 +219,17 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
             </div>
 
             <div ref={scroller} className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-[18%] pb-6 sm:px-[32%]">
-              {photos.map((p, i) => (
-                <figure key={p.url} className="polaroid shrink-0 snap-center" style={{ transform: `rotate(${i % 2 === 0 ? -2.4 : 2.1}deg)` }}>
-                  {p.kind === 'video' ? (
-                    <GiftVideo src={p.url} caption={p.month} />
-                  ) : (
-                    /* eslint-disable-next-line @next/next/no-img-element */
+              {photos.map((p, i) =>
+                p.kind === 'video' ? (
+                  <GiftVideo key={p.url} src={p.url} caption={p.month} />
+                ) : (
+                  <figure key={p.url} className="polaroid shrink-0 snap-center" style={{ transform: `rotate(${i % 2 === 0 ? -2.4 : 2.1}deg)` }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={p.url} alt="" className="h-[320px] w-[250px] object-cover" loading={i < 2 ? 'eager' : 'lazy'} />
-                  )}
-                  <figcaption className="mt-3 text-center font-playfair text-[14px] italic text-[#5A4A36]">{p.month}</figcaption>
-                </figure>
-              ))}
+                    <figcaption className="mt-3 text-center font-playfair text-[14px] italic text-[#5A4A36]">{p.month}</figcaption>
+                  </figure>
+                )
+              )}
             </div>
 
             {photos.length > 1 && (
