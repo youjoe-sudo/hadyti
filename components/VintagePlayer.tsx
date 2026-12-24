@@ -132,11 +132,16 @@ export default function VintagePlayer({ src, title, artist, autoPlay }: Props) {
             </span>
             {/* tonearm */}
             <span
-              className="pointer-events-none absolute -top-[2px] right-[1px] h-[26px] w-[3px] origin-top rounded-full transition-transform duration-700"
+              className="pointer-events-none absolute rounded-full transition-transform duration-700"
               style={{
-                background: 'linear-gradient(180deg, #F0D49B, #A87F2C)',
-                transform: `rotate(${playing ? -26 : -42}deg)`,
-                boxShadow: '0 0 6px rgba(224,176,74,0.5)',
+                top: 3,
+                right: 11,
+                height: 24,
+                width: 2.5,
+                transformOrigin: 'top center',
+                background: 'linear-gradient(180deg, #F6E3B4, #A87F2C)',
+                transform: `rotate(${playing ? -22 : -34}deg)`,
+                boxShadow: '0 0 5px rgba(224,176,74,0.45)',
               }}
             />
           </button>
@@ -144,8 +149,8 @@ export default function VintagePlayer({ src, title, artist, autoPlay }: Props) {
           <div className="min-w-0 flex-1 sm:w-[236px]">
             <div className="flex items-baseline justify-between gap-2">
               <p className="truncate font-kufi text-[12.5px] text-[var(--g-text)]/90">{title}</p>
-              <span dir="ltr" className="num shrink-0 text-[10px] text-[var(--g-accent)]/55">
-                {clock(progress * duration)}
+              <span dir="ltr" className="num shrink-0 text-[10px] text-[var(--g-accent)]/50">
+                {clock(progress * duration)} / {duration ? clock(duration) : '--:--'}
               </span>
             </div>
             <p className="truncate font-kufi text-[10.5px] text-[var(--g-text)]/40">{artist}</p>
@@ -153,7 +158,7 @@ export default function VintagePlayer({ src, title, artist, autoPlay }: Props) {
             {/* radio dial: scale + needle */}
             <div
               onClick={seek}
-              className="relative mt-2 h-4 cursor-pointer"
+              className="relative mt-2.5 h-4 cursor-pointer"
               role="slider"
               aria-label="موضع الأغنية"
               aria-valuemin={0}
@@ -186,12 +191,6 @@ export default function VintagePlayer({ src, title, artist, autoPlay }: Props) {
                   boxShadow: '0 0 10px rgba(246,223,169,0.9)',
                 }}
               />
-            </div>
-            <div className="mt-0.5 flex justify-between">
-              <span dir="ltr" className="num text-[9px] text-[var(--g-accent)]/30">
-                {duration ? clock(duration) : '--:--'}
-              </span>
-              <span className="font-kufi text-[9px] text-[var(--g-accent)]/30">أغنية الهدية</span>
             </div>
           </div>
         </div>
