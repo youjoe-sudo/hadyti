@@ -119,7 +119,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
           p.caption ??
           ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][i % 12],
       }))}
-      songTitle={song?.title ?? ''}
+      songTitle={order.song_upload_title || song?.title || ''}
       songArtist={song?.artist ?? ''}
       audioUrl={audioUrl}
     />

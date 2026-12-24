@@ -21,6 +21,8 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
   const phoneRaw = str(formData.get('buyer_phone'));
   const message = str(formData.get('message'));
   const songId = str(formData.get('song_id'));
+  const songUploadPath = str(formData.get('song_upload_path'));
+  const songUploadTitle = str(formData.get('song_upload_title')).slice(0, 60);
   const packageId = str(formData.get('package_id'));
   const openAtRaw = str(formData.get('open_at'));
 
@@ -29,7 +31,14 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
   if (!isValidEgyptPhone(phoneRaw)) return { ok: false, error: 'رقم الموبايل مش صح — اكتبه ١١ رقم.' };
   if (message.length < 3) return { ok: false, error: 'اكتب رسالتك الأول.' };
   if (message.length > 700) return { ok: false, error: 'الرسالة أطول من ٧٠٠ حرف.' };
-  if (!songById(songId)) return { ok: false, error: 'اختار أغنية من القايمة.' };
+  const uploading = songUploadPath.length > 0;
+  if (uploading) {
+    if (!/^drafts\/[0-9a-f]{32}\.(mp3|m4a|aac|wav|ogg|oga|mp4|webm|opus)$/i.test(songUploadPath)) {
+      return { ok: false, error: 'ملف الأغنية مش مظبوط — ارفعه تاني.' };
+    }
+  } else if (!songById(songId)) {
+    return { ok: false, error: 'اختار أغنية أو ارفع ملف من موبايلك.' };
+  }
   const pkg = packageById(packageId);
   if (!pkg) return { ok: false, error: 'اختار باقة.' };
 
@@ -58,6 +67,14 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
     return { ok: false, error: 'مش قادرين نستقبل طلب جديد من الرقم ده. كلمنا على واتساب.' };
   }
 
+  if (uploading) {
+    const { data: files } = await db.storage.from('songs').list('drafts', { search: songUploadPath.split('/')[1], limit: 5 });
+    const found = (files ?? []).find((f) => `drafts/${f.name}` === songUploadPath);
+    const size = Number((found?.metadata as { size?: number } | null)?.size ?? 0);
+    if (!found) return { ok: false, error: 'ملف الأغنية مش موجود — ارفعه تاني.' };
+    if (size > 20 * 1024 * 1024) return { ok: false, error: 'ملف الأغنية أكبر من ٢٠ ميجا.' };
+  }
+
   const photoToken = randomUUID().replace(/-/g, '');
   const { data: order, error } = await db
     .from('orders')
@@ -66,7 +83,9 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       buyer_name: buyer,
       buyer_phone: normalizePhone(phoneRaw),
       message,
-      song_id: songId,
+      song_id: uploading ? 'custom' : songId,
+      song_audio_path: uploading ? songUploadPath : null,
+      song_upload_title: uploading ? songUploadTitle || 'أغنيتك' : null,
       package_id: pkg.id,
       amount: pkg.price,
       open_at: openAt.toISOString(),

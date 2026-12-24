@@ -53,7 +53,10 @@ function videoPoster(file: File): Promise<string | undefined> {
   });
 }
 
+type SongUpload = { name: string; path: string; pct: number; state: 'uploading' | 'done' | 'error'; dur?: number; preview?: string };
+
 const MAX_MEDIA = 12;
+const MAX_SONG_BYTES = 20 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
 const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
 
@@ -86,6 +89,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
   const [recipient, setRecipient] = useState('');
   const [message, setMessage] = useState('');
   const [songId, setSongId] = useState('');
+  const [songUpload, setSongUpload] = useState<SongUpload | null>(null);
   const [openAt, setOpenAt] = useState(defaultOpenAt);
   const [buyer, setBuyer] = useState('');
   const [phone, setPhone] = useState('');
@@ -96,6 +100,9 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [uploadPct, setUploadPct] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
+  const audioInput = useRef<HTMLInputElement>(null);
+  const previewAudio = useRef<HTMLAudioElement>(null);
+  const [songPlaying, setSongPlaying] = useState(false);
 
   const pkgData = packageById(pkg);
   const song = SONGS.find((s) => s.id === songId);
@@ -135,6 +142,99 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
     if (fileInput.current) fileInput.current.value = '';
   }
 
+  function audioDuration(file: File): Promise<number | undefined> {
+    return new Promise((resolve) => {
+      const url = URL.createObjectURL(file);
+      const a = document.createElement('audio');
+      let settled = false;
+      const done = (d?: number) => {
+        if (settled) return;
+        settled = true;
+        URL.revokeObjectURL(url);
+        resolve(d);
+      };
+      a.preload = 'metadata';
+      a.src = url;
+      a.onloadedmetadata = () => done(Number.isFinite(a.duration) ? a.duration : undefined);
+      a.onerror = () => done(undefined);
+      window.setTimeout(() => done(undefined), 3000);
+    });
+  }
+
+  async function addSong(file: File | null) {
+    if (!file) return;
+    setError(null);
+    const isAudio = file.type.startsWith('audio/') || /\.(mp3|m4a|aac|wav|ogg|oga|opus)$/i.test(file.name);
+    if (!isAudio) {
+      setError('لازم ملف صوت — MP3 أو M4A أو WAV.');
+      return;
+    }
+    if (file.size > MAX_SONG_BYTES) {
+      setError('ملف الأغنية أكبر من ٢٠ ميجا — جرّب ملف أصغر أو صوت أوضح بجودة أقل.');
+      return;
+    }
+    const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+    const bytes = new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    const draft = Array.from(bytes).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const clean = file.name.replace(/\.[^.]+$/, '').trim().slice(0, 60) || 'أغنيتك';
+    const preview = URL.createObjectURL(file);
+
+    setSongId('');
+    setSongUpload({ name: clean, path: '', pct: 0, state: 'uploading', preview });
+
+    try {
+      const res = await fetch('/api/order/song-url', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draft, ext }),
+      });
+      if (!res.ok) throw new Error('url');
+      const { signedUrl, path } = (await res.json()) as { signedUrl: string; path: string };
+
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', signedUrl);
+        xhr.setRequestHeader('x-upsert', 'true');
+        xhr.setRequestHeader('cache-control', '3600');
+        xhr.upload.onprogress = (e) => {
+          if (!e.lengthComputable) return;
+          const pct = Math.min(99, Math.round((e.loaded / e.total) * 100));
+          setSongUpload((u) => (u ? { ...u, pct } : u));
+        };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`status ${xhr.status}`)));
+        xhr.onerror = () => reject(new Error('network'));
+        xhr.send(file);
+      });
+
+      const dur = await audioDuration(file);
+      setSongUpload((u) => (u ? { ...u, path, pct: 100, state: 'done', dur } : u));
+    } catch {
+      setSongUpload((u) => (u ? { ...u, state: 'error' } : null));
+      setError('الرفع وقف في النص. جرّب تاني — أو اختار أغنية من القايمة.');
+    }
+  }
+
+  function clearSong() {
+    if (songUpload?.preview) URL.revokeObjectURL(songUpload.preview);
+    setSongUpload(null);
+    setSongPlaying(false);
+    if (audioInput.current) audioInput.current.value = '';
+  }
+
+  function toggleSongPreview() {
+    const a = previewAudio.current;
+    if (!a) return;
+    if (a.paused) {
+      a.play()
+        .then(() => setSongPlaying(true))
+        .catch(() => setSongPlaying(false));
+    } else {
+      a.pause();
+      setSongPlaying(false);
+    }
+  }
+
   function removePhoto(idx: number) {
     setPhotos((prev) => {
       URL.revokeObjectURL(prev[idx].url);
@@ -146,7 +246,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
     if (target > 0 && recipient.trim().length < 2) return 'اكتب اسم اللي هتوصله الهدية.';
     if (target > 1 && message.trim().length < 3) return 'اكتب رسالتك — ولو سطر واحد.';
     if (target > 1 && message.length > 700) return 'الرسالة طويلة — خليها أقل من ٧٠٠ حرف.';
-    if (target > 3 && !songId) return 'اختار أغنية من القايمة.';
+    if (target > 3 && !songId && songUpload?.state !== 'done') return 'اختار أغنية من القايمة أو ارفع ملف من موبايلك.';
     if (target > 5) {
       if (!openAt) return 'اختار يوم وساعة فتح الهدية.';
       if (new Date(openAt).getTime() < Date.now() - 1000 * 60 * 60 * 24 * 400) return 'اختار وقت صح.';
@@ -217,7 +317,11 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
     fd.set('buyer_name', buyer.trim());
     fd.set('buyer_phone', phone.trim());
     fd.set('message', message.trim());
-    fd.set('song_id', songId);
+    fd.set('song_id', songId || 'custom');
+    if (songUpload?.state === 'done' && songUpload.path) {
+      fd.set('song_upload_path', songUpload.path);
+      fd.set('song_upload_title', songUpload.name);
+    }
     fd.set('package_id', pkg);
     fd.set('open_at', openAt);
     fd.set('gift_font', giftFont);
@@ -458,14 +562,110 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
           <div>
             <h1 className="font-display text-[26px] font-semibold text-cream">اختار الأغنية</h1>
             <p className="mt-2 text-[13.5px] text-cream/45">هتشغل أول ما الهدية تفتح.</p>
-            <div className="mt-7 grid gap-2.5 sm:grid-cols-2">
+
+            <input
+              ref={audioInput}
+              type="file"
+              accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac"
+              className="hidden"
+              style={{ display: 'none' }}
+              tabIndex={-1}
+              aria-hidden
+              onChange={(e) => addSong(e.target.files?.[0] ?? null)}
+            />
+
+            {/* upload your own song */}
+            <div className="mt-6 overflow-hidden rounded-2xl border border-gold/25 bg-gradient-to-b from-gold/[0.07] via-gold/[0.03] to-transparent">
+              {!songUpload ? (
+                <button
+                  type="button"
+                  onClick={() => audioInput.current?.click()}
+                  className="flex w-full items-center gap-3.5 px-4 py-4 text-right transition-colors hover:bg-gold/[0.06]"
+                >
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/40 bg-navy text-gold">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" />
+                      <path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3" />
+                    </svg>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[14px] font-medium text-cream">ارفع أغنتك من موبايلك</span>
+                    <span className="mt-0.5 block text-[11.5px] text-cream/40">MP3 أو M4A أو WAV — لحد ٢٠ ميجا</span>
+                  </span>
+                  <span className="shrink-0 text-[11px] text-gold/70">اختار ملف</span>
+                </button>
+              ) : (
+                <div className="px-4 py-4">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={toggleSongPreview}
+                      disabled={songUpload.state !== 'done'}
+                      aria-label={songPlaying ? 'وقّف' : 'اسمع'}
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/40 bg-navy text-gold disabled:opacity-50"
+                    >
+                      {songUpload.state === 'uploading' ? (
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-gold/25 border-t-gold" />
+                      ) : songPlaying ? (
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                      ) : (
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                      )}
+                    </button>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13.5px] font-medium text-cream">{songUpload.name}</p>
+                      <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-cream/40">
+                        {songUpload.state === 'uploading' && <span>بنرفع… <span className="num text-gold-light">{songUpload.pct}%</span></span>}
+                        {songUpload.state === 'done' && (
+                          <>
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="text-gold"><path d="M20 6L9 17l-5-5" /></svg>
+                            <span className="text-gold-light">تم الرفع</span>
+                            {songUpload.dur ? <span className="num" dir="ltr">· {Math.floor(songUpload.dur / 60)}:{String(Math.floor(songUpload.dur % 60)).padStart(2, '0')}</span> : null}
+                          </>
+                        )}
+                        {songUpload.state === 'error' && <span className="text-[#E6A3A9]">الرفع وقف — جرّب تاني</span>}
+                      </p>
+                    </div>
+                    <button type="button" onClick={clearSong} aria-label="شيل الملف" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white/5 text-cream/50 hover:text-cream">
+                      <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+                    </button>
+                  </div>
+
+                  {/* progress bar */}
+                  <div className="relative mt-3 h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div
+                      className="relative h-full rounded-full bg-gradient-to-l from-gold-light to-gold transition-[width] duration-300 ease-out"
+                      style={{ width: `${songUpload.pct}%` }}
+                    >
+                      {songUpload.state === 'uploading' && (
+                        <span className="absolute inset-0 animate-pulse rounded-full bg-gradient-to-l from-transparent via-white/50 to-transparent" />
+                      )}
+                    </div>
+                  </div>
+                  {songUpload.preview && songUpload.state === 'done' && (
+                    <audio ref={previewAudio} src={songUpload.preview} onEnded={() => setSongPlaying(false)} className="hidden" />
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="mt-6 flex items-center gap-3">
+              <span className="h-px flex-1 bg-white/10" />
+              <span className="text-[11.5px] text-cream/35">أو اختار من القايمة</span>
+              <span className="h-px flex-1 bg-white/10" />
+            </div>
+
+            <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               {SONGS.map((s) => {
-                const active = s.id === songId;
+                const active = s.id === songId && !songUpload;
                 return (
                   <button
                     key={s.id}
                     type="button"
-                    onClick={() => setSongId(s.id)}
+                    onClick={() => {
+                      clearSong();
+                      setSongId(s.id);
+                    }}
                     className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-right transition-all ${
                       active ? 'border-gold/60 bg-gold/[0.08]' : 'border-white/10 bg-navy-soft/40 hover:border-white/20'
                     }`}
@@ -625,7 +825,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
               {[
                 ['الباقة', `${pkgData.name} — ${egp(pkgData.price)}`],
                 ['الهدية لـ', recipient || '—'],
-                ['الأغنية', song ? `${song.title} — ${song.artist}` : '—'],
+                ['الأغنية', songUpload?.state === 'done' ? `ملفك: ${songUpload.name}` : song ? `${song.title} — ${song.artist}` : '—'],
                 ['بتفتح', openAt ? new Date(openAt).toLocaleString('ar-EG', { dateStyle: 'full', timeStyle: 'short' }) : '—'],
                 ['الصور', photos.length ? `${photos.length} صور` : 'بدون صور'],
                 ['من', buyer || '—'],
