@@ -19,7 +19,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { q?: 
   const q = (searchParams.q ?? '').trim();
   const status = searchParams.status ?? 'all';
 
-  let query = db.from('orders').select(ORDER_COLS.replace(', message', '')).order('created_at', { ascending: false }).limit(200);
+  let query = db.from('orders').select(ORDER_COLS).order('created_at', { ascending: false }).limit(200);
   if (status !== 'all') query = query.eq('status', status);
   if (q) query = query.or(`code.ilike.%${q}%,recipient_name.ilike.%${q}%,buyer_name.ilike.%${q}%,buyer_phone.ilike.%${q}%`);
 

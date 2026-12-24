@@ -16,8 +16,7 @@ export const metadata = { title: 'تفاصيل الطلب', robots: { index: fal
 export default async function AdminOrderPage({ params }: { params: { id: string } }) {
   await requireAdmin();
   const db = serviceClient();
-  const ADMIN_ORDER_COLS = ORDER_COLS.replace(', message', '');
-  const { data } = await db.from('orders').select(ADMIN_ORDER_COLS).eq('id', params.id).maybeSingle();
+  const { data } = await db.from('orders').select(ORDER_COLS).eq('id', params.id).maybeSingle();
   if (!data) notFound();
   const order = data as Order;
 
