@@ -7,10 +7,9 @@ import { isValidEgyptPhone, normalizePhone } from '@/lib/format';
 import { packageById, songById } from '@/lib/brand';
 import { clientIp } from '@/lib/ip';
 
-const MAX_PHOTOS = 6;
-const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
+const MAX_PROOF_BYTES = 8 * 1024 * 1024;
 
-export type SubmitResult = { ok: true; code: string } | { ok: false; error: string };
+export type SubmitResult = { ok: true; code: string; token: string } | { ok: false; error: string };
 
 function str(v: FormDataEntryValue | null): string {
   return typeof v === 'string' ? v.trim() : '';
@@ -45,20 +44,6 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
 
   const giftFont = String(formData.get('gift_font') ?? '').trim() || null;
   const giftTheme = String(formData.get('gift_theme') ?? '').trim() || null;
-  let captions: string[] = [];
-  try {
-    const raw = JSON.parse(String(formData.get('captions') ?? '[]'));
-    if (Array.isArray(raw)) captions = raw.map((c) => String(c ?? '').slice(0, 60));
-  } catch {
-    captions = [];
-  }
-
-  const photos = formData.getAll('photos').filter((p): p is File => p instanceof File && p.size > 0);
-  if (photos.length > MAX_PHOTOS) return { ok: false, error: 'أقصى عدد صور ٦.' };
-  for (const p of photos) {
-    if (!p.type.startsWith('image/')) return { ok: false, error: 'الملفات لازم تكون صور.' };
-    if (p.size > MAX_PHOTO_BYTES) return { ok: false, error: 'صورة كبيرة أوي — جرّب صورة تانية.' };
-  }
 
   const db = serviceClient();
   const ip = clientIp();
@@ -73,6 +58,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
     return { ok: false, error: 'مش قادرين نستقبل طلب جديد من الرقم ده. كلمنا على واتساب.' };
   }
 
+  const photoToken = randomUUID().replace(/-/g, '');
   const { data: order, error } = await db
     .from('orders')
     .insert({
@@ -86,11 +72,11 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       open_at: openAt.toISOString(),
       status: 'new',
       buyer_ip: ip,
-      photo_token: randomUUID().replace(/-/g, ''),
+      photo_token: photoToken,
       gift_font: giftFont,
       gift_theme: giftTheme,
     })
-    .select('id, code')
+    .select('id, code, photo_token')
     .single();
 
   if (error || !order) {
@@ -98,24 +84,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
     return { ok: false, error: 'حصلت مشكلة عند حفظ الطلب. جرّب تاني بعد شوية.' };
   }
 
-  for (let i = 0; i < photos.length; i++) {
-    const file = photos[i];
-    const ext = file.type === 'image/png' ? 'png' : 'jpg';
-    const path = `${order.id}/${i + 1}.${ext}`;
-    const up = await db.storage.from('gift-photos').upload(path, file, { contentType: file.type, upsert: true });
-    if (up.error) {
-      console.error('photo upload failed', up.error);
-      continue;
-    }
-    await db.from('order_photos').insert({
-      order_id: order.id,
-      storage_path: path,
-      position: i,
-      caption: captions[i]?.trim() || null,
-    });
-  }
-
-  return { ok: true, code: order.code as string };
+  return { ok: true, code: order.code as string, token: photoToken };
 }
 
 export async function uploadProof(formData: FormData): Promise<{ ok: boolean; error?: string }> {
@@ -124,7 +93,7 @@ export async function uploadProof(formData: FormData): Promise<{ ok: boolean; er
   if (!code) return { ok: false, error: 'كود الطلب مش موجود.' };
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: 'اختار صورة التحويل.' };
   if (!file.type.startsWith('image/')) return { ok: false, error: 'لازم صورة.' };
-  if (file.size > MAX_PHOTO_BYTES) return { ok: false, error: 'الصورة كبيرة أوي.' };
+  if (file.size > MAX_PROOF_BYTES) return { ok: false, error: 'الصورة كبيرة أوي.' };
 
   const db = serviceClient();
   const { data: order } = await db.from('orders').select('id, status').eq('code', code).maybeSingle();
@@ -138,5 +107,37 @@ export async function uploadProof(formData: FormData): Promise<{ ok: boolean; er
     return { ok: false, error: 'مش عارفين نرفع الصورة دلوقتي. جرّب تاني.' };
   }
   await db.from('orders').update({ proof_path: path, updated_at: new Date().toISOString() }).eq('id', order.id);
+  return { ok: true };
+}
+
+export type MediaItem = { path: string; kind: 'image' | 'video'; caption?: string };
+
+export async function finalizeMedia(token: string, items: MediaItem[]): Promise<{ ok: boolean }> {
+  if (!/^[0-9a-f]{32}$/i.test(token)) return { ok: false };
+  if (!Array.isArray(items) || items.length > 24) return { ok: false };
+
+  const db = serviceClient();
+  const { data: order } = await db.from('orders').select('id').eq('photo_token', token).maybeSingle();
+  const orderId = (order as { id?: string } | null)?.id;
+  if (!orderId) return { ok: false };
+
+  const rows = items
+    .filter((it) => typeof it.path === 'string' && it.path.startsWith(`${orderId}/`))
+    .map((it, i) => ({
+      order_id: orderId,
+      storage_path: it.path,
+      position: i,
+      caption: (it.caption ?? '').trim().slice(0, 60) || null,
+      kind: it.kind === 'video' ? 'video' : 'image',
+    }));
+
+  await db.from('order_photos').delete().eq('order_id', orderId);
+  if (rows.length) {
+    const { error } = await db.from('order_photos').insert(rows);
+    if (error) {
+      console.error('media rows failed', error);
+      return { ok: false };
+    }
+  }
   return { ok: true };
 }

@@ -7,9 +7,13 @@ import { PACKAGES, SONGS, packageById, type PackageId } from '@/lib/brand';
 import { THEMES, GIFT_FONTS } from '@/lib/giftLook';
 import { compressImage } from '@/lib/compress';
 import { egp, isValidEgyptPhone } from '@/lib/format';
-import { submitOrder } from './actions';
+import { submitOrder, finalizeMedia, type MediaItem } from './actions';
 
-type PhotoItem = { file: File; url: string; name: string; caption?: string };
+type PhotoItem = { file: File; url: string; name: string; caption?: string; kind: 'image' | 'video' };
+
+const MAX_MEDIA = 12;
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_VIDEO_BYTES = 40 * 1024 * 1024;
 
 const STEPS = [
   { key: 'who', label: 'لمين؟' },
@@ -47,6 +51,8 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
   const [giftFont, setGiftFont] = useState<string>(GIFT_FONTS[0].id);
   const [giftTheme, setGiftTheme] = useState<string>(THEMES[0].id);
   const [busyPhotos, setBusyPhotos] = useState(false);
+  const [uploadNote, setUploadNote] = useState<string | null>(null);
+  const [uploadPct, setUploadPct] = useState(0);
   const fileInput = useRef<HTMLInputElement>(null);
 
   const pkgData = packageById(pkg);
@@ -54,18 +60,32 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
 
   useEffect(() => () => photos.forEach((p) => URL.revokeObjectURL(p.url)), [photos]);
 
-  const maxPhotos = pkg === 'classic' ? 3 : 6;
+  const maxPhotos = MAX_MEDIA;
 
   async function addFiles(files: FileList | null) {
     if (!files) return;
     setBusyPhotos(true);
+    setError(null);
     const room = maxPhotos - photos.length;
     const picked = Array.from(files).slice(0, Math.max(0, room));
     const next: PhotoItem[] = [];
     for (const f of picked) {
-      if (!f.type.startsWith('image/')) continue;
-      const compressed = await compressImage(f);
-      next.push({ file: compressed, url: URL.createObjectURL(compressed), name: f.name });
+      const isVideo = f.type.startsWith('video/');
+      if (!isVideo && !f.type.startsWith('image/')) continue;
+      if (isVideo && f.size > MAX_VIDEO_BYTES) {
+        setError(`الفيديو "${f.name}" أكبر من ٤٠ ميجا — جرّب واحد أقصر.`);
+        continue;
+      }
+      if (!isVideo && f.size > MAX_IMAGE_BYTES) {
+        setError(`الصورة "${f.name}" كبيرة أوي — جرّب صورة تانية.`);
+        continue;
+      }
+      if (isVideo) {
+        next.push({ file: f, url: URL.createObjectURL(f), name: f.name, kind: 'video' });
+      } else {
+        const compressed = await compressImage(f);
+        next.push({ file: compressed, url: URL.createObjectURL(compressed), name: f.name, kind: 'image' });
+      }
     }
     setPhotos((prev) => [...prev, ...next].slice(0, maxPhotos));
     setBusyPhotos(false);
@@ -110,6 +130,35 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  function uploadOne(token: string, file: File, index: number, kind: 'image' | 'video', onProgress: (p: number) => void): Promise<string> {
+    return new Promise((resolve, reject) => {
+      (async () => {
+        try {
+          const ext = kind === 'video' ? 'mp4' : file.type === 'image/png' ? 'png' : 'jpg';
+          const res = await fetch('/api/order/media-url', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token, index, ext, kind }),
+          });
+          if (!res.ok) throw new Error('url');
+          const { signedUrl, path } = (await res.json()) as { signedUrl: string; path: string };
+          const xhr = new XMLHttpRequest();
+          xhr.open('PUT', signedUrl);
+          xhr.setRequestHeader('x-upsert', 'true');
+          xhr.setRequestHeader('cache-control', '3600');
+          xhr.upload.onprogress = (e) => {
+            if (e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100));
+          };
+          xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve(path) : reject(new Error(`status ${xhr.status}`)));
+          xhr.onerror = () => reject(new Error('network'));
+          xhr.send(file);
+        } catch (e) {
+          reject(e);
+        }
+      })();
+    });
+  }
+
   async function handleSubmit() {
     const err = validate(STEPS.length);
     if (err) {
@@ -118,6 +167,8 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
     }
     setSending(true);
     setError(null);
+    setUploadPct(0);
+
     const fd = new FormData();
     fd.set('recipient_name', recipient.trim());
     fd.set('buyer_name', buyer.trim());
@@ -128,19 +179,40 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
     fd.set('open_at', openAt);
     fd.set('gift_font', giftFont);
     fd.set('gift_theme', giftTheme);
-    fd.set('captions', JSON.stringify(photos.map((p) => p.caption ?? '')));
-    photos.forEach((p, i) => fd.append('photos', p.file, `${i + 1}.jpg`));
+
     try {
       const res = await submitOrder(fd);
-      if (res.ok) {
-        router.push(`/pay/${res.code}`);
-      } else {
+      if (!res.ok) {
         setError(res.error);
         setSending(false);
+        return;
       }
+
+      if (photos.length) {
+        const items: MediaItem[] = [];
+        for (let i = 0; i < photos.length; i++) {
+          const p = photos[i];
+          setUploadNote(`بنرفع ${i + 1} من ${photos.length}`);
+          const path = await uploadOne(res.token, p.file, i, p.kind, (pct) => {
+            setUploadPct(Math.round(((i + pct / 100) / photos.length) * 100));
+          });
+          items.push({ path, kind: p.kind, caption: p.caption ?? '' });
+        }
+        setUploadNote('بنحفظ الذكريات…');
+        const fin = await finalizeMedia(res.token, items);
+        if (!fin.ok) {
+          setError('الملفات اترفعت بس ماعرفناش نحفظها. ابعتلنا على واتساب برقم الطلب ' + res.code);
+          setSending(false);
+          return;
+        }
+      }
+
+      setUploadNote(null);
+      router.push(`/pay/${res.code}`);
     } catch {
       setError('حصلت مشكلة في الاتصال. جرّب تاني.');
       setSending(false);
+      setUploadNote(null);
     }
   }
 
@@ -250,15 +322,15 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
         {/* STEP 2 */}
         {step === 2 && (
           <div>
-            <h1 className="font-display text-[26px] font-semibold text-cream">صور تحبها تفتكرها</h1>
+            <h1 className="font-display text-[26px] font-semibold text-cream">ذكريات تحبها تفتكرها</h1>
             <p className="mt-2 text-[13.5px] text-cream/45">
-              لحد {maxPhotos} صور في باقة {pkgData.name.replace('الهدية ', '')}. اختياري — بس بتفرق كتير.
+              صور أو فيديوهات — لحد {maxPhotos}. انت اللي بتختار كام واحدة تحب تحطها. اختياري، بس بتفرق كتير.
             </p>
 
             <input
               ref={fileInput}
               type="file"
-              accept="image/*"
+              accept="image/*,video/*"
               multiple
               className="hidden"
               onChange={(e) => addFiles(e.target.files)}
@@ -267,8 +339,15 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
             <div className="mt-7 grid grid-cols-3 gap-3">
               {photos.map((p, i) => (
                 <div key={p.url} className="group relative aspect-square overflow-hidden rounded-2xl border border-white/10">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p.url} alt={p.name} className="h-full w-full object-cover" />
+                  {p.kind === 'video' ? (
+                    <video src={p.url} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                  ) : (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={p.url} alt={p.name} className="h-full w-full object-cover" />
+                  )}
+                  {p.kind === 'video' && (
+                    <span className="absolute bottom-1.5 right-1.5 z-10 rounded-full bg-navy/80 px-2 py-0.5 text-[10px] text-cream/80 backdrop-blur">فيديو</span>
+                  )}
                   <button
                     type="button"
                     onClick={() => removePhoto(i)}
@@ -292,7 +371,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
                   ) : (
                     <span className="flex flex-col items-center gap-1.5">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
-                      <span className="text-[11px]">ضيف صورة</span>
+                      <span className="text-[11px]">ضيف صورة أو فيديو</span>
                     </span>
                   )}
                 </button>
@@ -301,13 +380,13 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
 
             {photos.length > 0 && (
               <div className="mt-6 space-y-2">
-                <p className="field-label">تعليق تحت كل صورة (اختياري)</p>
+                <p className="field-label">تعليق تحت كل واحدة (اختياري)</p>
                 {photos.map((p, i) => (
                   <input
                     key={p.url}
                     value={p.caption ?? ''}
                     maxLength={40}
-                    placeholder={`تعليق الصورة ${i + 1} — مثلاً: أول مرة نشوف البحر`}
+                    placeholder={`تعليق ${p.kind === 'video' ? 'الفيديو' : 'الصورة'} ${i + 1} — مثلاً: أول مرة نشوف البحر`}
                     onChange={(e) =>
                       setPhotos((prev) => prev.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))
                     }
@@ -318,7 +397,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
             )}
 
             <p className="mt-5 text-[12px] leading-relaxed text-cream/30">
-              الصور بتترفع في مكان خاص، ومش بتظهر لحد غير اللي معاه لينك الهدية بعد ما تفتح.
+              الصور والفيديوهات بتترفع في مكان خاص، ومش بتظهر لحد غير اللي معاه لينك الهدية بعد ما تفتح.
             </p>
           </div>
         )}
@@ -544,7 +623,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
               {sending ? (
                 <>
                   <span className="h-4 w-4 animate-spin rounded-full border-2 border-navy/30 border-t-navy" />
-                  بنحفظ الطلب...
+                  {uploadNote ? `${uploadNote} — ${uploadPct}%` : 'بنحفظ الطلب...'}
                 </>
               ) : (
                 <>ابعت الطلب وادفع</>

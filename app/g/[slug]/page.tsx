@@ -37,13 +37,14 @@ async function loadGift(slug: string): Promise<Loaded | null> {
 
     const { data: photoRows } = await db
       .from('order_photos')
-      .select('storage_path, position, caption')
+      .select('storage_path, position, caption, kind')
       .eq('order_id', order.id)
       .order('position', { ascending: true });
 
-    const photoList = ((photoRows ?? []) as (OrderPhoto & { caption?: string | null })[]).map((p) => ({
+    const photoList = ((photoRows ?? []) as (OrderPhoto & { caption?: string | null; kind?: string | null })[]).map((p) => ({
       url: `${BASE}/storage/v1/object/public/gift-photos/${p.storage_path}`,
       caption: p.caption ?? null,
+      kind: p.kind === 'video' ? ('video' as const) : ('image' as const),
     }));
     const audioUrl = order.song_audio_path ? `${BASE}/storage/v1/object/public/songs/${order.song_audio_path}` : null;
     return { order, photos: photoList, audioUrl };
