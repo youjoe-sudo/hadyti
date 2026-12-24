@@ -194,9 +194,9 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
       {/* ── letter ───────────────────────────────── */}
       <section className={`relative px-5 pb-10 pt-24 transition-opacity duration-700 sm:pt-32 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-[560px]">
-          <div className={`paper px-7 py-9 sm:px-11 sm:py-12 ${opened ? 'unfold-in' : ''}`}>
-            <p className="font-ruqaa text-[28px] leading-[1.5] text-[#3A2C1E]">{recipient}</p>
-            <div className="mt-5 space-y-[10px]">
+          <div className={`paper px-7 pb-9 pt-[44px] sm:px-11 sm:pb-12 sm:pt-[44px] ${opened ? 'unfold-in' : ''}`}>
+            <p className="font-ruqaa text-[28px] leading-[44px] text-[#3A2C1E]">{recipient}</p>
+            <div className="space-y-0">
               {lines.map((l, i) => (
                 <p
                   key={i}
@@ -208,7 +208,7 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
               ))}
             </div>
             <p
-              className="write-in mt-7 text-left font-ruqaa text-[26px] leading-[1.4] text-[#5A4326]"
+              className="write-in mt-1 mr-1 text-left font-ruqaa text-[26px] leading-[44px] text-[#5A4326]"
               style={{
                 animationDelay: `${opened ? 1.1 + lines.length * 1.15 : 0}s`,
                 transform: 'rotate(-3deg)',
