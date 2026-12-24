@@ -9,7 +9,49 @@ import { compressImage } from '@/lib/compress';
 import { egp, isValidEgyptPhone } from '@/lib/format';
 import { submitOrder, finalizeMedia, type MediaItem } from './actions';
 
-type PhotoItem = { file: File; url: string; name: string; caption?: string; kind: 'image' | 'video' };
+type PhotoItem = { file: File; url: string; name: string; caption?: string; kind: 'image' | 'video'; thumb?: string };
+
+function videoPoster(file: File): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    const url = URL.createObjectURL(file);
+    const v = document.createElement('video');
+    v.muted = true;
+    v.playsInline = true;
+    v.preload = 'auto';
+    v.src = url;
+    let done = false;
+    const finish = (out?: string) => {
+      if (done) return;
+      done = true;
+      URL.revokeObjectURL(url);
+      resolve(out);
+    };
+    v.onloadeddata = () => {
+      try {
+        v.currentTime = Math.min(0.15, (v.duration || 1) / 3);
+      } catch {
+        finish();
+      }
+    };
+    v.onseeked = () => {
+      try {
+        const c = document.createElement('canvas');
+        const w = 360;
+        const h = Math.round((v.videoHeight / (v.videoWidth || 1)) * w) || 360;
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+        if (!ctx) return finish();
+        ctx.drawImage(v, 0, 0, w, h);
+        finish(c.toDataURL('image/jpeg', 0.72));
+      } catch {
+        finish();
+      }
+    };
+    v.onerror = () => finish();
+    setTimeout(() => finish(), 4000);
+  });
+}
 
 const MAX_MEDIA = 12;
 const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -81,7 +123,8 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
         continue;
       }
       if (isVideo) {
-        next.push({ file: f, url: URL.createObjectURL(f), name: f.name, kind: 'video' });
+        const thumb = await videoPoster(f);
+        next.push({ file: f, url: URL.createObjectURL(f), name: f.name, kind: 'video', thumb });
       } else {
         const compressed = await compressImage(f);
         next.push({ file: compressed, url: URL.createObjectURL(compressed), name: f.name, kind: 'image' });
@@ -333,6 +376,9 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
               accept="image/*,video/*"
               multiple
               className="hidden"
+              style={{ display: 'none' }}
+              tabIndex={-1}
+              aria-hidden
               onChange={(e) => addFiles(e.target.files)}
             />
 
@@ -340,7 +386,12 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
               {photos.map((p, i) => (
                 <div key={p.url} className="group relative aspect-square overflow-hidden rounded-2xl border border-white/10">
                   {p.kind === 'video' ? (
-                    <video src={`${p.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                    p.thumb ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img src={p.thumb} alt={p.name} className="h-full w-full object-cover" />
+                    ) : (
+                      <video src={`${p.url}#t=0.1`} muted playsInline preload="metadata" className="h-full w-full object-cover" />
+                    )
                   ) : (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img src={p.url} alt={p.name} className="h-full w-full object-cover" />
