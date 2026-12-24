@@ -62,7 +62,7 @@ export default async function SongsPage({ searchParams }: { searchParams?: { err
             </div>
             <div>
               <label className="field-label" htmlFor="audio">ملف الأغنية</label>
-              <input id="audio" name="audio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" required className="field !py-2 text-[12.5px] file:mr-3 file:rounded-lg file:border-0 file:bg-gold/15 file:px-3 file:py-1.5 file:text-[12px] file:text-gold-light" />
+              <input id="audio" name="audio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" required aria-label="ملف الأغنية الجديدة" className="field !py-2 text-[12.5px] file:mr-3 file:rounded-lg file:border-0 file:bg-gold/15 file:px-3 file:py-1.5 file:text-[12px] file:text-gold-light" />
               <p className="mt-1 text-[11px] text-cream/30">MP3 أو M4A أو WAV — لحد ٢٠ ميجا.</p>
             </div>
             <div>
@@ -71,6 +71,7 @@ export default async function SongsPage({ searchParams }: { searchParams?: { err
             </div>
           </div>
           <AdminSubmit className="btn-gold mt-4 !py-2.5 !text-[13px]">ضيف الأغنية</AdminSubmit>
+          <p className="mt-2 text-[11px] text-cream/25">بيتحفظ على طول، والأغنية بتظهر في القايمة من غير أي خطوة تانية.</p>
         </form>
 
         {/* library */}
@@ -104,7 +105,7 @@ export default async function SongsPage({ searchParams }: { searchParams?: { err
                     ) : (
                       <span className="text-[11.5px] text-[#E6A3A9]">مفيش ملف صوت — ارفع واحد</span>
                     )}
-                    <input name="audio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" className="text-[11.5px] text-cream/50 file:mr-2 file:rounded-lg file:border-0 file:bg-white/10 file:px-2.5 file:py-1 file:text-[11px] file:text-cream/70" />
+                    <input name="audio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" aria-label={`استبدل ملف ${s.title}`} className="text-[11.5px] text-cream/50 file:mr-2 file:rounded-lg file:border-0 file:bg-white/10 file:px-2.5 file:py-1 file:text-[11px] file:text-cream/70" />
                     <AdminSubmit className="btn-ghost !px-4 !py-1.5 !text-[12px]">حفظ التعديل</AdminSubmit>
                     <span className="text-[11px] text-cream/30">{used > 0 ? `مستخدمة في ${used} طلب` : 'مش مستخدمة'}</span>
                   </div>
