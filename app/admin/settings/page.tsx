@@ -2,13 +2,13 @@ import Link from 'next/link';
 import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 import AdminNav from '@/components/AdminNav';
-import { addAdmin, blockBuyer, removeAdmin, unblockBuyer } from '../actions';
+import { addAdmin, blockBuyer, changeAdminPassword, removeAdmin, unblockBuyer } from '../actions';
 import { formatShortDateTime } from '@/lib/cairo';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'الإعدادات', robots: { index: false, follow: false } };
 
-export default async function TeamPage() {
+export default async function TeamPage({ searchParams }: { searchParams?: { pw?: string } }) {
   const me = await requireAdmin();
   const db = serviceClient();
   const [{ data: admins }, { data: blocks }] = await Promise.all([
@@ -27,7 +27,37 @@ export default async function TeamPage() {
         </div>
       </div>
 
-      <div className="container-x grid gap-6 pt-8 lg:grid-cols-2">
+      <div className="container-x pt-8">
+        {searchParams?.pw && (
+          <div
+            className={`mb-6 rounded-xl border px-4 py-3 text-[12.5px] ${
+              searchParams.pw === 'ok'
+                ? 'border-[#2E7D5B]/50 bg-[#2E7D5B]/10 text-[#9BE0BE]'
+                : 'border-[#8C2F39]/50 bg-[#8C2F39]/10 text-[#E6A3A9]'
+            }`}
+          >
+            {searchParams.pw === 'ok'
+              ? 'اتغيّر الباسورد. استخدم الباسورد الجديد من المرة الجاية.'
+              : searchParams.pw === 'short'
+              ? 'الباسورد الجديد لازم ٨ حروف على الأقل.'
+              : searchParams.pw === 'wrong'
+              ? 'الباسورد الحالي غلط.'
+              : 'مش قادرين نغيّر الباسورد دلوقتي. جرّب تاني.'}
+          </div>
+        )}
+      </div>
+
+      <div className="container-x grid gap-6 pt-2 lg:grid-cols-2">
+        <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
+          <h2 className="text-[15px] font-semibold text-cream">باسورد حسابك</h2>
+          <p className="mt-1 text-[12px] text-cream/40">غيّر باسورد الدخول بتاعك انت.</p>
+          <form action={changeAdminPassword} className="mt-4 space-y-2.5">
+            <input name="current_password" type="password" dir="ltr" placeholder="الباسورد الحالي" className="field !py-2.5 text-[13px]" required autoComplete="current-password" />
+            <input name="new_password" type="password" dir="ltr" placeholder="الباسورد الجديد — ٨ حروف على الأقل" className="field !py-2.5 text-[13px]" minLength={8} required autoComplete="new-password" />
+            <button className="btn-gold w-full !py-2.5 !text-[13px]">غيّر الباسورد</button>
+          </form>
+        </div>
+
         <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
           <h2 className="text-[15px] font-semibold text-cream">الإداريين</h2>
           <p className="mt-1 text-[12px] text-cream/40">أي إيميل هنا يقدر يدخل من /admin/login بالباسورد بتاعه.</p>

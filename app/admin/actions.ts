@@ -50,6 +50,25 @@ export async function verifyCode(formData: FormData) {
   redirect('/admin');
 }
 
+export async function changeAdminPassword(formData: FormData) {
+  const me = await getAdminUser();
+  if (!me) redirect('/admin/login');
+  const current = String(formData.get('current_password') ?? '');
+  const next = String(formData.get('new_password') ?? '');
+  const email = (me as { email?: string }).email ?? ADMIN_EMAIL;
+  if (next.length < 8) redirect('/admin/settings?pw=short');
+  if (!current) redirect('/admin/settings?pw=wrong');
+  const supabase = authClient();
+  const check = await supabase.auth.signInWithPassword({ email, password: current });
+  if (check.error) redirect('/admin/settings?pw=wrong');
+  const { error } = await supabase.auth.updateUser({ password: next });
+  if (error) {
+    console.error('change password', error.message);
+    redirect('/admin/settings?pw=fail');
+  }
+  redirect('/admin/settings?pw=ok');
+}
+
 export async function signOut() {
   const supabase = authClient();
   await supabase.auth.signOut();
