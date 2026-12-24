@@ -114,6 +114,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       fontCls={fontById(order.gift_font).cls}
       photos={photos.map((p, i) => ({
         url: p.url,
+        kind: p.kind,
         month:
           p.caption ??
           ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][i % 12],
