@@ -34,7 +34,12 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
   const audioRef = useRef<HTMLAudioElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
 
-  const lines = useMemo(() => message.split('\n').filter((l) => l.trim().length > 0), [message]);
+  const lines = useMemo(() => {
+    const all = message.split('\n').map((l) => l.trim()).filter(Boolean);
+    // the recipient name is already typed at the top of the sheet
+    if (all.length > 1 && all[0].replace(/[،,:]+$/, '') === recipient) return all.slice(1);
+    return all;
+  }, [message, recipient]);
   const surrendered = dodges >= 6;
 
   useEffect(() => {
