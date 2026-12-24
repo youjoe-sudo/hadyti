@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Alexandria, IBM_Plex_Sans_Arabic } from 'next/font/google';
+import { Alexandria, IBM_Plex_Sans_Arabic, Amiri, Cormorant_Garamond } from 'next/font/google';
 import './globals.css';
 
 const plex = IBM_Plex_Sans_Arabic({
@@ -13,6 +13,21 @@ const alex = Alexandria({
   subsets: ['arabic', 'latin'],
   weight: ['400', '500', '600', '700'],
   variable: '--font-alex',
+  display: 'swap',
+});
+
+const amiri = Amiri({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '700'],
+  variable: '--font-amiri',
+  display: 'swap',
+});
+
+const cormorant = Cormorant_Garamond({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600'],
+  style: ['normal', 'italic'],
+  variable: '--font-cormorant',
   display: 'swap',
 });
 
@@ -47,7 +62,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${alex.variable}`}>
+    <html lang="ar" dir="rtl" className={`${plex.variable} ${alex.variable} ${amiri.variable} ${cormorant.variable}`}>
       <body className="min-h-screen bg-navy font-sans antialiased">{children}</body>
     </html>
   );

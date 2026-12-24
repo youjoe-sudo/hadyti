@@ -45,7 +45,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
   const { order } = loaded;
 
   const openAt = new Date(order.open_at).getTime();
-  const locked = Date.now() < openAt;
+  const locked = !order.gift_demo && Date.now() < openAt;
   const openAtLabel = formatCairoDateTime(order.open_at);
 
   if (locked) {
@@ -79,6 +79,13 @@ export default async function GiftPage({ params }: { params: { slug: string } })
   const song = songById(order.song_id);
   const audioUrl = loaded.audioUrl;
 
+  const monthFmt = new Intl.DateTimeFormat('ar-EG', { month: 'long' });
+  const openD = new Date(order.open_at);
+  const photosWithMonths = photos.map((url, i) => ({
+    url,
+    month: monthFmt.format(new Date(openD.getFullYear(), openD.getMonth() - (photos.length - 1 - i), 1)),
+  }));
+
   // best-effort open log, never in the read path
   const db = serviceClient();
   void db
@@ -95,11 +102,10 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       recipient={order.recipient_name}
       buyer={order.buyer_name}
       message={order.message}
-      photos={photos}
+      photos={photosWithMonths}
       songTitle={song?.title ?? 'أغنية'}
       songArtist={song?.artist ?? ''}
       audioUrl={audioUrl}
-      openAtLabel={openAtLabel}
     />
   );
 }

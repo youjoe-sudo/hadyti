@@ -86,3 +86,12 @@ export async function useGeneratedGift(formData: FormData) {
   await db.from('orders').update({ gift_mode: 'generated', updated_at: new Date().toISOString() }).eq('gift_slug', slug);
   revalidatePath('/admin/gifts');
 }
+
+export async function toggleDemo(formData: FormData) {
+  await guard();
+  const slug = String(formData.get('slug') ?? '');
+  const next = String(formData.get('demo') ?? '') === '1';
+  const db = serviceClient();
+  await db.from('orders').update({ gift_demo: next, updated_at: new Date().toISOString() }).eq('gift_slug', slug);
+  revalidatePath('/admin/gifts');
+}

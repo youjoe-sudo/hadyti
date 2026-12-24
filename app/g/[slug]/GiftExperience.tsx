@@ -1,53 +1,56 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
+type Photo = { url: string; month: string };
 
 type Props = {
   recipient: string;
   buyer: string;
   message: string;
-  photos: string[];
+  photos: Photo[];
   songTitle: string;
   songArtist: string;
   audioUrl: string | null;
-  openAtLabel: string;
 };
 
-const JOKES = [
-  'لأ مش دلوقتي 😅',
-  'الزرار ده واخد أجازة',
-  'معلش… جرّب تاني',
-  'هو انت لسه بتفكر؟',
-  'الأزرار ليها مزاج برضه',
-  'خلاص بقى، قول آه 🤍',
+const DODGES = [
+  'لسه بتفكر؟',
+  'خد وقتك…',
+  'مش مستعجل عليك',
+  'بس أنا هنا',
+  'الزرار ده عنده مزاج',
+  'جرّب تاني بعد شوية',
 ];
 
-export default function GiftExperience({ recipient, buyer, message, photos, songTitle, songArtist, audioUrl, openAtLabel }: Props) {
+export default function GiftExperience({ recipient, buyer, message, photos, songTitle, songArtist, audioUrl }: Props) {
   const [opened, setOpened] = useState(false);
-  const [lightbox, setLightbox] = useState<number | null>(null);
-  const [dodges, setDodges] = useState(0);
-  const [joke, setJoke] = useState<string | null>(null);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [surrendered, setSurrendered] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [dodges, setDodges] = useState(0);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [line, setLine] = useState<string | null>(null);
+  const [index, setIndex] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+
+  const lines = useMemo(() => message.split('\n').filter((l) => l.trim().length > 0), [message]);
+  const surrendered = dodges >= 6;
 
   useEffect(() => {
-    if (!opened) return;
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.volume = 0.85;
-    audio.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-  }, [opened]);
+    if (!opened || !audioUrl) return;
+    const a = audioRef.current;
+    if (!a) return;
+    a.volume = 0.8;
+    a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
+  }, [opened, audioUrl]);
 
   function toggleAudio() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      audio.play().then(() => setPlaying(true)).catch(() => {});
-    } else {
-      audio.pause();
+    const a = audioRef.current;
+    if (!a) return;
+    if (a.paused) a.play().then(() => setPlaying(true)).catch(() => {});
+    else {
+      a.pause();
       setPlaying(false);
     }
   }
@@ -56,16 +59,22 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
     if (surrendered) return;
     const next = dodges + 1;
     setDodges(next);
-    setJoke(JOKES[(next - 1) % JOKES.length]);
-    setOffset({
-      x: Math.round((Math.random() - 0.5) * 150),
-      y: Math.round((Math.random() - 0.5) * 90),
-    });
-    if (next >= 5) setSurrendered(true);
+    setLine(DODGES[(next - 1) % DODGES.length]);
+    setOffset({ x: (Math.random() - 0.5) * 180, y: (Math.random() - 0.5) * 70 });
+  }
+
+  function go(dir: -1 | 1) {
+    const el = scroller.current;
+    if (!el) return;
+    const next = Math.min(photos.length - 1, Math.max(0, index + dir));
+    setIndex(next);
+    const child = el.children[next] as HTMLElement | undefined;
+    child?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-navy">
+    <div className="gift-bg relative min-h-screen overflow-x-hidden">
+      <div className="gift-stars pointer-events-none fixed inset-0" />
       {audioUrl && (
         <audio
           ref={audioRef}
@@ -73,158 +82,180 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
           loop
           onTimeUpdate={(e) => {
             const a = e.currentTarget;
-            if (a.duration) setProgress((a.currentTime / a.duration) * 100);
+            if (a.duration) setProgress(a.currentTime / a.duration);
           }}
         />
       )}
 
-      {/* cover */}
+      {/* ── envelope ─────────────────────────────── */}
       <div
-        className={`fixed inset-0 z-40 flex flex-col items-center justify-center px-6 text-center transition-all duration-1000 ${
-          opened ? 'pointer-events-none -translate-y-full opacity-0' : 'opacity-100'
+        className={`fixed inset-0 z-40 flex flex-col items-center justify-center px-6 transition-all duration-[1600ms] ${
+          opened ? 'pointer-events-none -translate-y-6 opacity-0' : 'opacity-100'
         }`}
-        style={{ background: 'radial-gradient(60% 50% at 50% 40%, #16203400 0%, #0C121E 70%), #0C121E' }}
+        style={{ background: 'radial-gradient(120% 80% at 50% 0%, #3A1220 0%, #1B080E 45%, #0A0406 100%)' }}
       >
-        <div className="glow-gold pointer-events-none absolute inset-0" />
-        <p className="relative text-[12px] tracking-[0.25em] text-gold/70">هدية من {buyer}</p>
-        <h1 className="relative mt-4 font-display text-[40px] font-semibold leading-tight text-cream sm:text-[56px]">
-          لـ {recipient}
-        </h1>
-        <p className="relative mt-4 max-w-xs text-[13px] leading-relaxed text-cream/40">
-          وصلت في وقتها. اضغط عشان تفتح.
-        </p>
+        <div className="gift-stars pointer-events-none absolute inset-0" />
+        <p className="relative font-serifEn text-[11px] uppercase tracking-[0.45em] text-[#D8B978]/70">a gift for</p>
+        <h1 className="relative mt-3 font-serifAr text-[44px] leading-tight text-[#F6EBD6] sm:text-[58px]">{recipient}</h1>
+        <p className="relative mt-3 font-serifAr text-[13px] text-[#E3C9A0]/60">من {buyer}</p>
+
         <button
           type="button"
           onClick={() => setOpened(true)}
-          className="btn-gold relative mt-10 animate-pulseGold"
+          className="group relative mt-14 block"
+          aria-label="افتح الهدية"
         >
-          افتح الهدية
+          <span className="relative block h-[150px] w-[230px] rounded-md bg-gradient-to-b from-[#F3E4C8] to-[#E4CFA6] shadow-[0_30px_70px_-30px_rgba(0,0,0,0.9)] transition-transform duration-700 group-hover:-translate-y-1">
+            <span className="absolute inset-x-0 top-0 h-[75px] origin-top rounded-t-md bg-gradient-to-b from-[#F7EBD4] to-[#EBD8B4] transition-transform duration-700 group-hover:[transform:rotateX(28deg)]" />
+            <span className="absolute left-1/2 top-[62px] grid h-9 w-9 -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#C79A3E] to-[#9A6F22] shadow-inner">
+              <span className="font-serifEn text-[13px] text-[#3A2A10]">♥</span>
+            </span>
+          </span>
         </button>
-        <p className="relative mt-6 text-[11px] text-cream/20">{openAtLabel}</p>
+
+        <p className="relative mt-10 animate-pulse font-serifAr text-[13px] tracking-wide text-[#E0B04A]/70">اضغط لتفتح</p>
       </div>
 
-      {/* content */}
-      <div className={`transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="container-x max-w-xl py-16">
-          <div className="text-center">
-            <p className="text-[11.5px] tracking-[0.22em] text-gold/60">من {buyer}</p>
-            <h2 className="mt-3 font-display text-[32px] font-semibold text-cream">{recipient}</h2>
-          </div>
-
-          {/* letter */}
-          <div className="relative mt-10 overflow-hidden rounded-[26px] bg-cream p-7 text-navy shadow-card sm:p-9">
-            <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-transparent via-gold/70 to-transparent" />
-            <p className="whitespace-pre-wrap text-[16px] leading-[2.1] text-navy/85 sm:text-[17px]">{message}</p>
-            <p className="mt-6 text-left text-[12.5px] text-navy/40">— {buyer}</p>
-          </div>
-
-          {/* photos */}
-          {photos.length > 0 && (
-            <div className="mt-8">
-              <div className={`grid gap-2.5 ${photos.length === 1 ? 'grid-cols-1' : photos.length === 2 ? 'grid-cols-2' : 'grid-cols-2 sm:grid-cols-3'}`}>
-                {photos.map((src, i) => (
-                  <button
-                    key={src}
-                    type="button"
-                    onClick={() => setLightbox(i)}
-                    className={`group relative overflow-hidden rounded-2xl border border-white/10 ${
-                      photos.length === 3 && i === 0 ? 'col-span-2 row-span-2 aspect-square sm:col-span-2' : 'aspect-square'
-                    }`}
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
-                  </button>
-                ))}
-              </div>
+      {/* ── letter ───────────────────────────────── */}
+      <section className={`relative px-5 pb-10 pt-24 transition-opacity duration-1000 sm:pt-32 ${opened ? 'opacity-100' : 'opacity-0'}`}>
+        <div className="mx-auto max-w-[560px]">
+          <div className="paper px-7 py-9 sm:px-11 sm:py-12">
+            <p className="caret font-serifAr text-[26px] text-[#3A2C1E]">{recipient}</p>
+            <div className="mt-6 space-y-[12px]">
+              {lines.map((l, i) => (
+                <p
+                  key={i}
+                  className="line-in font-serifAr text-[17px] leading-[44px] text-[#3B2F22]"
+                  style={{ animationDelay: `${opened ? 0.6 + i * 0.85 : 5}s` }}
+                >
+                  {l}
+                </p>
+              ))}
             </div>
-          )}
-
-          {/* song */}
-          <div className="mt-8 rounded-2xl border border-white/10 bg-navy-soft/50 p-4">
-            <div className="flex items-center gap-3.5">
-              <button
-                type="button"
-                onClick={toggleAudio}
-                disabled={!audioUrl}
-                className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gold text-navy transition-transform hover:scale-105 disabled:opacity-40"
-                aria-label={playing ? 'وقّف' : 'شغّل'}
-              >
-                {playing ? (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
-                ) : (
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                )}
-              </button>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[14px] font-medium text-cream">{songTitle}</p>
-                <p className="text-[11.5px] text-cream/40">{songArtist}</p>
-                <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-gold/70 transition-[width] duration-300" style={{ width: `${progress}%` }} />
-                </div>
-              </div>
-            </div>
-            {!audioUrl && (
-              <p className="mt-2 text-[11px] text-cream/25">الأغنية هتتضاف قريب.</p>
-            )}
-          </div>
-
-          {/* the question */}
-          <div className="mt-12 rounded-[26px] border border-gold/25 bg-gradient-to-b from-gold/[0.08] to-transparent p-7 text-center">
-            <p className="font-display text-[20px] font-semibold leading-relaxed text-cream sm:text-[23px]">
-              يلا نكمل ٢٠٢٧ سوا؟
+            <p
+              className="line-in mt-8 text-left font-serifAr text-[22px] text-[#5A4326]"
+              style={{ animationDelay: `${opened ? 0.6 + lines.length * 0.85 : 8}s`, transform: 'rotate(-2.5deg)' }}
+            >
+              {buyer}
             </p>
+          </div>
+        </div>
+      </section>
 
-            <div className="relative mt-7 flex min-h-[86px] flex-wrap items-center justify-center gap-3">
-              <button
-                type="button"
-                onClick={() => setSurrendered(true)}
-                className="rounded-full border border-white/15 px-7 py-3 text-[14px] text-cream/60 transition-colors hover:border-white/30 hover:text-cream"
-              >
-                لسه مش متأكد
-              </button>
-
-              <button
-                type="button"
-                onClick={dodge}
-                style={{
-                  transform: `translate(${offset.x}px, ${offset.y}px)`,
-                  backgroundImage: 'linear-gradient(180deg,#F0CD86 0%,#E0B04A 45%,#CF9A34 100%)',
-                }}
-                className={`rounded-full px-8 py-3 text-[14.5px] font-semibold text-navy shadow-gold transition-transform duration-300 ${
-                  surrendered ? 'opacity-60' : ''
-                }`}
-              >
-                {surrendered ? 'خلاص مفيش فايدة 🤍' : 'أكيد'}
-              </button>
+      {/* ── polaroids ────────────────────────────── */}
+      {photos.length > 0 && (
+        <section className={`relative py-16 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
+          <div className="relative mx-auto max-w-3xl">
+            <div className="string-line mx-10" />
+            <div className="mx-10 flex justify-between">
+              {Array.from({ length: 9 }).map((_, i) => (
+                <span key={i} className="bulb -mt-[3px]" style={{ animationDelay: `${i * 260}ms` }} />
+              ))}
             </div>
 
-            {joke && !surrendered && <p className="mt-3 text-[12.5px] text-gold-light/80">{joke}</p>}
+            <div
+              ref={scroller}
+              className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-[18%] pb-6 sm:px-[32%]"
+            >
+              {photos.map((p, i) => (
+                <figure
+                  key={p.url}
+                  className="polaroid shrink-0 snap-center"
+                  style={{ transform: `rotate(${i % 2 === 0 ? -2.4 : 2.1}deg)` }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.url} alt="" className="h-[320px] w-[250px] object-cover" loading={i < 2 ? 'eager' : 'lazy'} />
+                  <figcaption className="mt-3 text-center font-serifEn text-[13px] italic tracking-wide text-[#5A4A36]">
+                    {p.month}
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
 
-            {surrendered && (
-              <div className="mt-4">
-                <p className="text-[14px] text-cream/70">طيب… ٢٠٢٧ سوا 🤍</p>
-                <div className="pointer-events-none mt-4 flex justify-center gap-2 text-[16px]">
-                  {['🤍', '✨', '🤍', '✨', '🤍'].map((h, i) => (
-                    <span key={i} className="animate-floaty" style={{ animationDelay: `${i * 160}ms` }}>{h}</span>
-                  ))}
-                </div>
+            {photos.length > 1 && (
+              <div className="mt-2 flex items-center justify-center gap-6">
+                <button type="button" onClick={() => go(-1)} className="grid h-10 w-10 place-items-center rounded-full border border-[#E0B04A]/30 text-[#E0B04A]/80 transition-colors hover:border-[#E0B04A]/70 hover:text-[#F0CD86]" aria-label="السابق">
+                  ›
+                </button>
+                <span className="font-serifEn text-[12px] tracking-[0.3em] text-[#D8B978]/60">
+                  {index + 1} / {photos.length}
+                </span>
+                <button type="button" onClick={() => go(1)} className="grid h-10 w-10 place-items-center rounded-full border border-[#E0B04A]/30 text-[#E0B04A]/80 transition-colors hover:border-[#E0B04A]/70 hover:text-[#F0CD86]" aria-label="التالي">
+                  ‹
+                </button>
               </div>
             )}
           </div>
+        </section>
+      )}
 
-          <p className="mt-10 text-center text-[11px] tracking-[0.2em] text-cream/20">HADYTI · هديتي</p>
+      {/* ── the question ─────────────────────────── */}
+      <section className={`relative px-6 pb-24 pt-6 text-center transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
+        <div className="mx-auto max-w-md">
+          <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[#E0B04A]/40 to-transparent" />
+          <p className="font-serifAr text-[26px] leading-relaxed text-[#F6EBD6] sm:text-[30px]">يلا نكمل ٢٠٢٧ سوا؟</p>
+
+          <div className="relative mt-10 flex min-h-[120px] flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              onClick={() => setDodges(6)}
+              className="rounded-full border border-[#E0B04A]/35 px-7 py-3 font-serifAr text-[15px] text-[#EBCF9E]/80 transition-colors hover:border-[#E0B04A]/70"
+            >
+              آه، أكيد
+            </button>
+
+            <button
+              type="button"
+              onMouseEnter={dodge}
+              onClick={dodge}
+              style={{ transform: `translate(${offset.x}px, ${offset.y}px)` }}
+              className={`rounded-full px-8 py-3 font-serifAr text-[15px] text-[#2A1A0E] shadow-[0_18px_40px_-18px_rgba(224,176,74,0.7)] transition-transform duration-500 ${
+                surrendered ? 'opacity-70' : ''
+              }`}
+            >
+              <span style={{ backgroundImage: 'linear-gradient(180deg,#F3D79A,#D8A63F)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>
+                {surrendered ? 'خلاص… مفيش فايدة 🤍' : 'هفكر'}
+              </span>
+            </button>
+          </div>
+
+          {line && !surrendered && <p className="mt-3 font-serifAr text-[13.5px] text-[#E0B04A]/75">{line}</p>}
+
+          {surrendered && (
+            <p className="mt-4 font-serifAr text-[14px] leading-relaxed text-[#EBCF9E]/80">
+              خد كل الوقت اللي تحبه… أنا مستني 🤍
+            </p>
+          )}
         </div>
-      </div>
+      </section>
 
-      {/* lightbox */}
-      {lightbox !== null && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-navy-deep/95 p-4 backdrop-blur"
-          onClick={() => setLightbox(null)}
+      {/* ── end ──────────────────────────────────── */}
+      <section className={`relative px-6 pb-20 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
+        <div className="mx-auto max-w-sm text-center">
+          <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[#E0B04A]/30 to-transparent" />
+          <a href="/order" className="inline-block font-serifAr text-[13.5px] tracking-wide text-[#E0B04A]/70 underline-offset-8 transition-colors hover:text-[#F0CD86] hover:underline">
+            اعمل هدية زي دي
+          </a>
+        </div>
+      </section>
+
+      {/* ── music ────────────────────────────────── */}
+      {audioUrl && (
+        <button
+          type="button"
+          onClick={toggleAudio}
+          aria-label={playing ? 'وقّف الموسيقى' : 'شغّل الموسيقى'}
+          className="fixed bottom-5 left-5 z-30 grid h-11 w-11 place-items-center rounded-full border border-[#E0B04A]/35 bg-[#1A0A0F]/80 text-[#E0B04A] backdrop-blur transition-colors hover:border-[#E0B04A]/70"
+          title={`${songTitle} — ${songArtist}`}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photos[lightbox]} alt="" className="max-h-[85vh] max-w-full rounded-2xl object-contain" />
-        </div>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            {playing ? <><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></> : <path d="M8 5v14l11-7z" />}
+          </svg>
+          <span
+            className="pointer-events-none absolute inset-0 rounded-full"
+            style={{ boxShadow: `0 0 0 1.5px rgba(224,176,74,${0.15 + progress * 0.6})` }}
+          />
+        </button>
       )}
     </div>
   );

@@ -12,6 +12,8 @@ const config: Config = {
       fontFamily: {
         sans: ['var(--font-plex)', 'system-ui', 'sans-serif'],
         display: ['var(--font-alex)', 'var(--font-plex)', 'sans-serif'],
+        serifAr: ['var(--font-amiri)', 'serif'],
+        serifEn: ['var(--font-cormorant)', 'serif'],
       },
       borderRadius: { xl2: '1.5rem', xl3: '2rem' },
       boxShadow: {

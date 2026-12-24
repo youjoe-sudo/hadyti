@@ -1,64 +1,106 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Countdown from '@/components/Countdown';
+
+function useCountdown(targetIso: string) {
+  const target = new Date(targetIso).getTime();
+  const [now, setNow] = useState(() => Date.now());
+  const fired = useRef(false);
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const total = Math.max(0, Math.floor((target - now) / 1000));
+  return {
+    days: Math.floor(total / 86400),
+    hours: Math.floor((total % 86400) / 3600),
+    minutes: Math.floor((total % 3600) / 60),
+    seconds: total % 60,
+    done: total <= 0,
+    fired,
+  };
+}
+
+function FlipCard({ value, label }: { value: number; label: string }) {
+  const [shown, setShown] = useState(value);
+  const [k, setK] = useState(0);
+
+  useEffect(() => {
+    if (value !== shown) {
+      setShown(value);
+      setK((x) => x + 1);
+    }
+  }, [value, shown]);
+
+  return (
+    <div className="flex flex-col items-center gap-3">
+      <div className="flip-card grid h-[92px] w-[76px] place-items-center overflow-hidden rounded-2xl sm:h-[124px] sm:w-[104px]">
+        <span key={k} className="flip-num font-serifEn text-[42px] font-light leading-none text-[#F4E3C2] sm:text-[58px]">
+          {String(shown).padStart(2, '0')}
+        </span>
+      </div>
+      <span className="font-serifAr text-[12px] tracking-wide text-[#D8B978]/70 sm:text-[13px]">{label}</span>
+    </div>
+  );
+}
 
 export default function GiftLocked({
   recipient,
   buyer,
-  openAtLabel,
-  openTimeLabel,
   openDateLabel,
+  openTimeLabel,
   target,
 }: {
   recipient: string;
   buyer: string;
-  openAtLabel: string;
-  openTimeLabel?: string;
+  openAtLabel?: string;
   openDateLabel?: string;
+  openTimeLabel?: string;
   target: string;
 }) {
   const router = useRouter();
+  const c = useCountdown(target);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => setReady(true), 150);
+    return () => clearTimeout(t);
+  }, []);
+
+  useEffect(() => {
+    if (c.done && !c.fired.current) {
+      c.fired.current = true;
+      setTimeout(() => router.refresh(), 1200);
+    }
+  }, [c.done, c.fired, router]);
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-16">
-      <div className="glow-gold pointer-events-none absolute inset-0 opacity-90" />
-      <div className="pointer-events-none absolute -top-24 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-gold/10 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-gold/[0.07] blur-[110px]" />
+    <div className="gift-bg relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-16">
+      <div className="gift-stars pointer-events-none absolute inset-0" />
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E0B04A]/[0.06] blur-[100px]" />
 
-      <div className="relative w-full max-w-md">
-        <div className="rounded-[30px] border border-gold/25 bg-gradient-to-b from-[#101827] to-[#080D15] p-7 text-center shadow-card sm:p-9">
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-gold/35 bg-gold/[0.08]">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E0B04A" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="4" y="10.5" width="16" height="10" rx="2" />
-              <path d="M4 10.5h16M12 10.5V21M8.5 10.5a2.5 2.5 0 110-5c1.8 0 3.5 5 3.5 5M15.5 10.5a2.5 2.5 0 100-5C13.7 5.5 12 10.5 12 10.5" />
-            </svg>
-          </div>
+      <div className={`relative w-full max-w-lg text-center transition-all duration-[1600ms] ${ready ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
+        <p className="font-serifEn text-[12px] uppercase tracking-[0.42em] text-[#D8B978]/70">a gift for</p>
+        <h1 className="mt-3 font-serifAr text-[46px] leading-[1.25] text-[#F6EBD6] sm:text-[64px]">{recipient}</h1>
+        <p className="mt-3 font-serifAr text-[13.5px] text-[#E3C9A0]/60">من {buyer}</p>
 
-          <p className="mt-6 text-[11.5px] tracking-[0.22em] text-gold/70">هدية لـ</p>
-          <h1 className="mt-2 font-display text-[34px] font-semibold leading-tight text-cream sm:text-[42px]">{recipient}</h1>
-          <p className="mt-2.5 text-[12.5px] text-cream/40">من {buyer}</p>
+        <div className="mx-auto my-9 h-px w-24 bg-gradient-to-l from-transparent via-[#E0B04A]/50 to-transparent" />
 
-          <div className="my-7 h-px w-full bg-gradient-to-l from-transparent via-gold/20 to-transparent" />
-
-          <p className="mb-4 text-[12px] text-cream/35">بتفتح بعد</p>
-          <Countdown target={target} size="lg" onDone={() => router.refresh()} />
-
-          {openTimeLabel && (
-            <div className="mt-7 flex items-center justify-center gap-2 text-[12.5px] text-cream/45">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E0B04A" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
-              <span>{openDateLabel} — {openTimeLabel}</span>
-            </div>
-          )}
-
-          <p className="mt-5 text-[12.5px] leading-relaxed text-cream/30">
-            حاجة بتتجهز لك بخصوصية.
-            <br />
-            استنى اللحظة 🤍
-          </p>
+        <div className="flex items-start justify-center gap-2.5 sm:gap-4" dir="ltr">
+          <FlipCard value={c.days} label="يوم" />
+          <FlipCard value={c.hours} label="ساعة" />
+          <FlipCard value={c.minutes} label="دقيقة" />
+          <FlipCard value={c.seconds} label="ثانية" />
         </div>
 
-        <p className="mt-6 text-center text-[11px] tracking-[0.25em] text-cream/20">HADYTI · هديتي</p>
+        <p className="mt-10 font-serifAr text-[15px] leading-relaxed text-[#EBCF9E] sm:text-[17px]">
+          تفتح {openDateLabel}
+          <span className="mx-2 text-[#E0B04A]/50">·</span>
+          {openTimeLabel}
+        </p>
       </div>
     </div>
   );

@@ -3,7 +3,7 @@ import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 import AdminNav from '@/components/AdminNav';
 import { formatShortDateTime } from '@/lib/cairo';
-import { uploadCustomGift, useGeneratedGift } from './actions';
+import { toggleDemo, uploadCustomGift, useGeneratedGift } from './actions';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'الهدايا', robots: { index: false, follow: false } };
@@ -13,7 +13,7 @@ export default async function GiftsPage() {
   const db = serviceClient();
   const { data } = await db
     .from('orders')
-    .select('id, code, gift_slug, recipient_name, gift_mode, custom_entry, open_at, status')
+    .select('id, code, gift_slug, recipient_name, gift_mode, custom_entry, open_at, status, gift_demo')
     .not('gift_slug', 'is', null)
     .order('created_at', { ascending: false })
     .limit(100);
@@ -83,6 +83,13 @@ export default async function GiftsPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <Link href={`/admin/gifts/preview/${r.gift_slug}`} className="text-[11.5px] text-cream/60 hover:text-gold-light">معاينة</Link>
                 <Link href={`/g/${r.gift_slug}`} className="text-[11.5px] text-cream/60 hover:text-gold-light">اللينك</Link>
+                <form action={toggleDemo}>
+                  <input type="hidden" name="slug" value={r.gift_slug} />
+                  <input type="hidden" name="demo" value={r.gift_demo ? '0' : '1'} />
+                  <button className={`text-[11.5px] ${r.gift_demo ? 'text-gold-light' : 'text-cream/35'} hover:text-gold-light`}>
+                    {r.gift_demo ? 'وضع العرض ✓' : 'وضع العرض'}
+                  </button>
+                </form>
                 {r.gift_mode === 'custom' && (
                   <form action={useGeneratedGift}>
                     <input type="hidden" name="slug" value={r.gift_slug} />
