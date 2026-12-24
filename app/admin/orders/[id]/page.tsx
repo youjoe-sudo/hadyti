@@ -169,6 +169,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
 
           <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
             <p className="mb-3 text-[11.5px] text-cream/45">لينك الهدية</p>
+              <p className="mb-3 text-[11px] leading-relaxed text-cream/30">اللينك ده للعميل — اللي بيبعته لصاحب الهدية هو العميل نفسه، إحنا مش بنبعته للمستلم.</p>
             {giftUrl ? (
               <div>
                 <p dir="ltr" className="break-all rounded-xl bg-navy px-3 py-2 text-[12px] text-gold-light">{giftUrl}</p>
