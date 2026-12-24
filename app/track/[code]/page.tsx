@@ -11,9 +11,14 @@ export const metadata = { title: 'حالة الطلب' };
 
 export default async function TrackOrderPage({ params }: { params: { code: string } }) {
   const db = serviceClient();
-  const { data } = await db.from('orders').select(ORDER_COLS).eq('code', decodeURIComponent(params.code).toUpperCase()).maybeSingle();
+  const { data } = await db
+    .from('orders')
+    .select(`${ORDER_COLS}, gift_password`)
+    .eq('code', decodeURIComponent(params.code).toUpperCase())
+    .maybeSingle();
   if (!data) notFound();
-  const order = data as Order;
+  const order = data as unknown as Order & { gift_password?: string | null };
+  const giftPassword = order.gift_password ?? null;
   const pkg = packageById(order.package_id);
   const currentIndex = STATUS_FLOW.findIndex((s) => s.id === order.status);
   const cancelled = order.status === 'cancelled';
@@ -83,7 +88,18 @@ export default async function TrackOrderPage({ params }: { params: { code: strin
         {(order.status === 'ready' || order.status === 'delivered') && order.gift_slug && (
           <div className="mt-9 rounded-2xl border border-gold/30 bg-gold/[0.07] p-5">
             <p className="text-[13px] text-cream/60">لينك الهدية</p>
-            <p className="mt-2 break-all text-[13px] text-gold-light" dir="ltr">/g/{order.gift_slug}</p>
+            <p className="mt-2 break-all text-[13px] text-gold-light" dir="ltr">
+              {process.env.NEXT_PUBLIC_SITE_URL || 'https://hadyti.vercel.app'}/g/{order.gift_slug}
+            </p>
+            {giftPassword && (
+              <div className="mt-3 rounded-xl border border-gold/25 bg-navy/40 px-4 py-3">
+                <p className="text-[12px] text-cream/50">كلمة سر الهدية</p>
+                <p className="mt-1 font-serifEn text-[17px] tracking-[0.18em] text-cream" dir="ltr">{giftPassword}</p>
+                <p className="mt-1.5 text-[11.5px] leading-relaxed text-cream/40">
+                  ابعتِها لصاحب الهدية في رسالة لوحدها، مش مع اللينك.
+                </p>
+              </div>
+            )}
             <Link href={`/g/${order.gift_slug}`} className="btn-gold mt-4 w-full">افتح الهدية</Link>
           </div>
         )}
