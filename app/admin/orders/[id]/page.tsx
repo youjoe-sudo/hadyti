@@ -6,8 +6,10 @@ import { signedUrl } from '@/lib/storage';
 import { BRAND, PACKAGES, SONGS, STATUS_FLOW, STATUS_META, packageById } from '@/lib/brand';
 import { egp } from '@/lib/format';
 import { formatCairoDateTime, utcToCairoInput } from '@/lib/cairo';
-import { blockBuyer, cancelOrder, regenerateLink, reopenOrder, setStatus, updateOrder, uploadSong } from '../../actions';
+import { blockBuyer, cancelOrder, regenerateLink, reopenOrder, setStatus, updateOrder } from '../../actions';
 import CopyButton from '@/components/CopyButton';
+import AdminSubmit from '@/components/AdminSubmit';
+import SongUpload from '@/components/SongUpload';
 import { ORDER_COLS, type Order, type  OrderPhoto } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -110,11 +112,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
             ) : (
               <p className="mt-2 text-[12px] text-cream/30">مفيش ملف صوتي — ارفع mp3 عشان الأغنية تشتغل في الهدية.</p>
             )}
-            <form action={uploadSong} className="mt-3 flex gap-2">
-              <input type="hidden" name="id" value={order.id} />
-              <input type="file" name="audio" accept="audio/*" className="field !py-2 text-[12px] file:mr-3 file:rounded-lg file:border-0 file:bg-gold/20 file:px-2 file:py-1 file:text-gold-light" />
-              <button className="btn-ghost !px-4 !py-2 !text-[12px]">ارفع</button>
-            </form>
+            <SongUpload orderId={order.id} />
           </div>
         </div>
 
@@ -127,13 +125,13 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                 <form key={s.id} action={setStatus}>
                   <input type="hidden" name="id" value={order.id} />
                   <input type="hidden" name="status" value={s.id} />
-                  <button
+                  <AdminSubmit
                     className={`rounded-xl border px-3 py-2 text-[12px] transition-colors ${
                       order.status === s.id ? 'border-gold bg-gold text-navy font-semibold' : 'border-white/15 text-cream/60 hover:border-gold/50 hover:text-gold-light'
                     }`}
                   >
                     {s.short}
-                  </button>
+                  </AdminSubmit>
                 </form>
               ))}
             </div>
@@ -149,21 +147,21 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                 <p className="text-[12.5px] text-[#E6A3A9]">مرفوضة — {order.cancel_reason}</p>
                 <form action={reopenOrder} className="mt-3">
                   <input type="hidden" name="id" value={order.id} />
-                  <button className="rounded-xl border border-white/15 px-3 py-1.5 text-[11.5px] text-cream/60 hover:text-cream">رجّع الطلب</button>
+                  <AdminSubmit className="rounded-xl border border-white/15 px-3 py-1.5 text-[11.5px] text-cream/60 hover:text-cream">رجّع الطلب</AdminSubmit>
                 </form>
               </div>
             ) : (
               <form action={cancelOrder} className="space-y-2">
                 <input type="hidden" name="id" value={order.id} />
                 <input name="reason" required placeholder="سبب الرفض (هيوصل للمشتري)" className="field !py-2 text-[12.5px]" />
-                <button className="w-full rounded-xl border border-[#8C2F39]/60 bg-[#8C2F39]/20 py-2 text-[12px] text-[#E6A3A9]">ارفض الطلب</button>
+                <AdminSubmit className="w-full rounded-xl border border-[#8C2F39]/60 bg-[#8C2F39]/20 py-2 text-[12px] text-[#E6A3A9]">ارفض الطلب</AdminSubmit>
               </form>
             )}
             <form action={blockBuyer} className="mt-4 space-y-2 border-t border-white/10 pt-3">
               <input type="hidden" name="phone" value={order.buyer_phone} />
               <input type="hidden" name="ip" value={order.buyer_ip ?? 'unknown'} />
               <input name="reason" required placeholder="سبب الحجب" className="field !py-2 text-[12.5px]" />
-              <button className="w-full rounded-xl border border-white/15 py-2 text-[12px] text-cream/60 hover:text-cream">احجب المشتري (رقم + IP)</button>
+              <AdminSubmit className="w-full rounded-xl border border-white/15 py-2 text-[12px] text-cream/60 hover:text-cream">احجب المشتري (رقم + IP)</AdminSubmit>
             </form>
           </div>
 
@@ -185,7 +183,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                   </a>
                   <form action={regenerateLink}>
                     <input type="hidden" name="id" value={order.id} />
-                    <button className="rounded-xl border border-white/15 px-3 py-1.5 text-[11.5px] text-cream/50 hover:border-[#8C2F39]/60 hover:text-[#E6A3A9]">جدّد اللينك</button>
+                    <AdminSubmit className="rounded-xl border border-white/15 px-3 py-1.5 text-[11.5px] text-cream/50 hover:border-[#8C2F39]/60 hover:text-[#E6A3A9]">جدّد اللينك</AdminSubmit>
                   </form>
                 </div>
               </div>
@@ -261,7 +259,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
               </div>
             </div>
 
-            <button className="btn-gold mt-4 w-full !py-2.5 !text-[13px]">احفظ التعديلات</button>
+            <AdminSubmit className="btn-gold mt-4 w-full !py-2.5 !text-[13px]">احفظ التعديلات</AdminSubmit>
           </form>
           </details>
         </div>

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AdminSubmit from '@/components/AdminSubmit';
 import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 import { STATUS_FLOW, STATUS_META, packageById, type OrderStatus } from '@/lib/brand';
@@ -43,7 +44,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { q?: 
             <AdminNav active="orders" />
             <Link href="/" className="text-[12.5px] text-cream/40 hover:text-cream">الموقع</Link>
             <form action={signOut}>
-              <button className="text-[12.5px] text-cream/40 hover:text-cream">خروج</button>
+              <AdminSubmit className="text-[12.5px] text-cream/40 hover:text-cream">خروج</AdminSubmit>
             </form>
           </div>
         </div>
@@ -79,7 +80,7 @@ export default async function AdminHome({ searchParams }: { searchParams: { q?: 
             ))}
             <option value="cancelled">ملغي</option>
           </select>
-          <button className="btn-ghost !px-5 !py-2.5 !text-[13px]">ابحث</button>
+          <AdminSubmit className="btn-ghost !px-5 !py-2.5 !text-[13px]">ابحث</AdminSubmit>
         </form>
 
         <div className="mt-5 overflow-hidden rounded-2xl border border-white/10">

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AdminSubmit from '@/components/AdminSubmit';
 import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 import AdminNav from '@/components/AdminNav';
@@ -59,7 +60,7 @@ export default async function GiftsPage() {
                 className="field !py-2 text-[12px] file:mr-3 file:rounded-lg file:border-0 file:bg-gold/20 file:px-2 file:py-1 file:text-gold-light"
               />
             </div>
-            <button className="btn-gold !py-2.5 !text-[13px]">ارفع</button>
+            <AdminSubmit className="btn-gold !py-2.5 !text-[13px]">ارفع</AdminSubmit>
           </form>
         </div>
 
@@ -86,14 +87,14 @@ export default async function GiftsPage() {
                 <form action={toggleDemo}>
                   <input type="hidden" name="slug" value={r.gift_slug} />
                   <input type="hidden" name="demo" value={r.gift_demo ? '0' : '1'} />
-                  <button className={`text-[11.5px] ${r.gift_demo ? 'text-gold-light' : 'text-cream/35'} hover:text-gold-light`}>
+                  <AdminSubmit className={`text-[11.5px] ${r.gift_demo ? 'text-gold-light' : 'text-cream/35'} hover:text-gold-light`}>
                     {r.gift_demo ? 'وضع العرض ✓' : 'وضع العرض'}
-                  </button>
+                  </AdminSubmit>
                 </form>
                 {r.gift_mode === 'custom' && (
                   <form action={useGeneratedGift}>
                     <input type="hidden" name="slug" value={r.gift_slug} />
-                    <button className="text-[11.5px] text-cream/35 hover:text-cream/70">رجّع للمولّدة</button>
+                    <AdminSubmit className="text-[11.5px] text-cream/35 hover:text-cream/70">رجّع للمولّدة</AdminSubmit>
                   </form>
                 )}
               </div>

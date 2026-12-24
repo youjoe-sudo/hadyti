@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AdminSubmit from '@/components/AdminSubmit';
 import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
@@ -37,9 +38,9 @@ export default async function AdminTicketPage({ params }: { params: { id: string
             <form action={setTicketStatus}>
               <input type="hidden" name="ticket_id" value={ticket.id} />
               <input type="hidden" name="status" value={ticket.status === 'open' ? 'closed' : 'open'} />
-              <button className="rounded-xl border border-white/15 px-3 py-1.5 text-[12px] text-cream/60 hover:border-gold/50 hover:text-gold-light">
+              <AdminSubmit className="rounded-xl border border-white/15 px-3 py-1.5 text-[12px] text-cream/60 hover:border-gold/50 hover:text-gold-light">
                 {ticket.status === 'open' ? 'اقفل التذكرة' : 'افتحها تاني'}
-              </button>
+              </AdminSubmit>
             </form>
           </div>
         </div>

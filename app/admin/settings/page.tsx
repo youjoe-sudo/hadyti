@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import AdminSubmit from '@/components/AdminSubmit';
 import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 import AdminNav from '@/components/AdminNav';
@@ -54,7 +55,7 @@ export default async function TeamPage({ searchParams }: { searchParams?: { pw?:
           <form action={changeAdminPassword} className="mt-4 space-y-2.5">
             <input name="current_password" type="password" dir="ltr" placeholder="الباسورد الحالي" className="field !py-2.5 text-[13px]" required autoComplete="current-password" />
             <input name="new_password" type="password" dir="ltr" placeholder="الباسورد الجديد — ٨ حروف على الأقل" className="field !py-2.5 text-[13px]" minLength={8} required autoComplete="new-password" />
-            <button className="btn-gold w-full !py-2.5 !text-[13px]">غيّر الباسورد</button>
+            <AdminSubmit className="btn-gold w-full !py-2.5 !text-[13px]">غيّر الباسورد</AdminSubmit>
           </form>
         </div>
 
@@ -69,12 +70,12 @@ export default async function TeamPage({ searchParams }: { searchParams?: { pw?:
                 <span dir="ltr" className="text-[12.5px] text-cream/80">{a.email}</span>
                 <form action={removeAdmin}>
                   <input type="hidden" name="user_id" value={a.user_id} />
-                  <button
+                  <AdminSubmit
                     disabled={a.user_id === me.id}
                     className="text-[11.5px] text-cream/40 hover:text-[#E6A3A9] disabled:opacity-30"
                   >
                     {a.user_id === me.id ? 'انت' : 'شيل'}
-                  </button>
+                  </AdminSubmit>
                 </form>
               </div>
             ))}
@@ -84,7 +85,7 @@ export default async function TeamPage({ searchParams }: { searchParams?: { pw?:
             <p className="text-[12px] text-cream/45">ضيف إداري جديد</p>
             <input name="email" type="email" dir="ltr" placeholder="email@example.com" className="field !py-2.5 text-[13px]" required />
             <input name="password" type="password" dir="ltr" placeholder="باسورد ٨ حروف على الأقل" className="field !py-2.5 text-[13px]" minLength={8} required />
-            <button className="btn-gold w-full !py-2.5 !text-[13px]">ضيف</button>
+            <AdminSubmit className="btn-gold w-full !py-2.5 !text-[13px]">ضيف</AdminSubmit>
           </form>
         </div>
 
@@ -102,7 +103,7 @@ export default async function TeamPage({ searchParams }: { searchParams?: { pw?:
                   <span dir="ltr" className="text-[12px] text-cream/80">{b.phone}</span>
                   <form action={unblockBuyer}>
                     <input type="hidden" name="id" value={b.id} />
-                    <button className="text-[11.5px] text-cream/40 hover:text-cream">شيل الحجب</button>
+                    <AdminSubmit className="text-[11.5px] text-cream/40 hover:text-cream">شيل الحجب</AdminSubmit>
                   </form>
                 </div>
                 <p dir="ltr" className="mt-1 text-[10.5px] text-cream/30">{b.ip} · {formatShortDateTime(b.created_at)}</p>
@@ -116,7 +117,7 @@ export default async function TeamPage({ searchParams }: { searchParams?: { pw?:
             <input name="phone" dir="ltr" placeholder="+201xxxxxxxxx" className="field !py-2.5 text-[13px]" required />
             <input name="ip" dir="ltr" placeholder="IP (من صفحة الطلب)" className="field !py-2.5 text-[13px]" />
             <input name="reason" placeholder="سبب الحجب" className="field !py-2.5 text-[13px]" required />
-            <button className="btn-ghost w-full !py-2.5 !text-[13px]">احجب</button>
+            <AdminSubmit className="btn-ghost w-full !py-2.5 !text-[13px]">احجب</AdminSubmit>
           </form>
         </div>
       </div>

@@ -177,6 +177,22 @@ export async function uploadSong(formData: FormData) {
   revalidatePath(`/admin/orders/${id}`);
 }
 
+export async function saveSongPath(id: string, path: string): Promise<{ ok: boolean }> {
+  await guard();
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !path.startsWith(`${id}.`)) return { ok: false };
+  const db = serviceClient();
+  const { error } = await db
+    .from('orders')
+    .update({ song_audio_path: path, updated_at: new Date().toISOString() })
+    .eq('id', id);
+  if (error) {
+    console.error('save song path', error);
+    return { ok: false };
+  }
+  revalidatePath(`/admin/orders/${id}`);
+  return { ok: true };
+}
+
 export async function cancelOrder(formData: FormData) {
   await guard();
   const id = String(formData.get('id'));
