@@ -59,6 +59,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
   }
   if (giftPasswordRaw.length > 30) return { ok: false, error: 'باسوورد الهدية طويل — ٣٠ حرف كفاية.' };
   const giftTheme = String(formData.get('gift_theme') ?? '').trim() || null;
+  const giftCover = String(formData.get('gift_cover') ?? '').trim() || null;
 
   const db = serviceClient();
   const ip = clientIp();
@@ -100,6 +101,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       photo_token: photoToken,
       gift_font: giftFont,
       gift_theme: giftTheme,
+      gift_cover: giftCover,
       gift_password: giftPasswordRaw || null,
     })
     .select('id, code, photo_token')

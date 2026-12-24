@@ -10,6 +10,7 @@ type Photo = { url: string; month: string; kind?: 'image' | 'video' };
 type Props = {
   theme: { top: string; mid: string; deep: string; accent: string; accentSoft: string; text: string; paper: string; paperText: string };
   fontCls: string;
+  cover: string;
   recipient: string;
   buyer: string;
   message: string;
@@ -29,7 +30,7 @@ const DODGES = [
   'جرّب تاني بعد شوية',
 ];
 
-export default function GiftExperience({ theme, fontCls, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
+export default function GiftExperience({ theme, fontCls, cover, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
   const [phase, setPhase] = useState<Phase>('closed');
   const [dodges, setDodges] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -141,29 +142,82 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
             }}
           />
 
-          {/* envelope */}
+          {/* envelope — cover style picked by the buyer */}
           <span className="relative block h-[164px] w-[248px]">
-            <span className="absolute inset-0 rounded-[5px] bg-gradient-to-b from-[#F3E4C8] to-[#DFC79A] shadow-[0_34px_70px_-32px_rgba(0,0,0,0.95)] ring-1 ring-[#C9A961]/45" />
             <span
-              className="absolute inset-0 rounded-[5px] opacity-70"
+              className="absolute inset-0 rounded-[5px]"
               style={{
-                backgroundImage:
-                  'linear-gradient(135deg, transparent 49.5%, rgba(150,110,50,0.3) 50%, transparent 50.5%), linear-gradient(225deg, transparent 49.5%, rgba(150,110,50,0.3) 50%, transparent 50.5%)',
+                background:
+                  cover === 'wax'
+                    ? `linear-gradient(180deg, ${theme.top} 0%, ${theme.mid} 55%, ${theme.deep} 100%)`
+                    : cover === 'night'
+                    ? 'linear-gradient(180deg,#14203C 0%,#080C16 100%)'
+                    : cover === 'ribbon'
+                    ? 'linear-gradient(180deg,#F8ECD3 0%,#E4CCA1 100%)'
+                    : 'linear-gradient(180deg,#F3E4C8 0%,#DFC79A 100%)',
+                boxShadow: '0 34px 70px -32px rgba(0,0,0,0.95), inset 0 0 0 1px rgba(201,169,97,0.45)',
               }}
             />
+            <span
+              className="absolute inset-0 rounded-[5px] opacity-80"
+              style={{
+                backgroundImage:
+                  cover === 'night'
+                    ? 'radial-gradient(1.6px 1.6px at 18% 24%, rgba(232,199,120,0.9), transparent), radial-gradient(1.4px 1.4px at 62% 16%, rgba(232,199,120,0.7), transparent), radial-gradient(1.6px 1.6px at 84% 48%, rgba(232,199,120,0.8), transparent), radial-gradient(1.3px 1.3px at 34% 70%, rgba(232,199,120,0.65), transparent), radial-gradient(1.5px 1.5px at 72% 84%, rgba(232,199,120,0.55), transparent), radial-gradient(1.3px 1.3px at 12% 90%, rgba(232,199,120,0.5), transparent)'
+                    : cover === 'wax'
+                    ? 'radial-gradient(120% 90% at 50% 0%, rgba(232,199,120,0.16), transparent 60%)'
+                    : 'linear-gradient(135deg, transparent 49.5%, rgba(150,110,50,0.3) 50%, transparent 50.5%), linear-gradient(225deg, transparent 49.5%, rgba(150,110,50,0.3) 50%, transparent 50.5%)',
+              }}
+            />
+            {cover === 'ribbon' && (
+              <span
+                className="absolute inset-y-0 left-1/2 z-[3] w-[26px] -translate-x-1/2"
+                style={{ background: 'linear-gradient(90deg,#C79B3C,#F0D89A 45%,#C79B3C)', boxShadow: '0 0 10px rgba(120,85,20,0.3)' }}
+              />
+            )}
             {/* flap */}
             <span
-              className="absolute inset-x-0 top-0 h-[104px] origin-top rounded-t-[5px] bg-gradient-to-b from-[#FCF3DF] to-[#E6D0A6] shadow-[0_10px_18px_-10px_rgba(90,60,20,0.65)] transition-transform duration-[820ms]"
+              className="absolute inset-x-0 top-0 h-[104px] origin-top rounded-t-[5px] transition-transform duration-[820ms]"
               style={{
                 clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
                 transform: phase === 'closed' ? 'rotateX(0deg)' : 'rotateX(-176deg)',
                 transitionTimingFunction: 'cubic-bezier(0.3, 0.9, 0.3, 1)',
                 zIndex: 5,
+                background:
+                  cover === 'wax'
+                    ? `linear-gradient(180deg, ${theme.top}, ${theme.mid})`
+                    : cover === 'night'
+                    ? 'linear-gradient(180deg,#1A2848,#0B1222)'
+                    : cover === 'ribbon'
+                    ? 'linear-gradient(180deg,#FCF4E2,#EBD7AF)'
+                    : 'linear-gradient(180deg,#FCF3DF,#E6D0A6)',
+                boxShadow: '0 10px 18px -10px rgba(0,0,0,0.6)',
               }}
             />
-            <span className="absolute left-1/2 top-[86px] z-[4] grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#D2A54B] to-[#8F6618] shadow-[0_2px_6px_rgba(60,35,0,0.5)] ring-1 ring-[#F3D79A]/40">
-              <span className="font-serifEn text-[15px] text-[#3A2A10]">♥</span>
-            </span>
+            {cover === 'ribbon' ? (
+              <>
+                <span className="absolute left-1/2 top-[74px] z-[6] h-6 w-6 -translate-x-1/2 -translate-x-3 -rotate-12 rounded-full" style={{ background: 'linear-gradient(180deg,#F3D79A,#C08C24)', boxShadow: '0 2px 5px rgba(60,35,0,0.4)' }} />
+                <span className="absolute left-1/2 top-[74px] z-[6] h-6 w-6 -translate-x-1/2 translate-x-3 rotate-12 rounded-full" style={{ background: 'linear-gradient(180deg,#F3D79A,#C08C24)', boxShadow: '0 2px 5px rgba(60,35,0,0.4)' }} />
+              </>
+            ) : (
+              <span
+                className="absolute left-1/2 top-[84px] z-[6] grid place-items-center rounded-full"
+                style={{
+                  height: cover === 'wax' ? 54 : 44,
+                  width: cover === 'wax' ? 54 : 44,
+                  marginLeft: cover === 'wax' ? -27 : -22,
+                  background:
+                    cover === 'wax'
+                      ? 'radial-gradient(circle at 35% 30%, #A81E2E, #6C0F1B 72%)'
+                      : 'linear-gradient(180deg,#E8C778,#A9791C)',
+                  boxShadow: '0 3px 9px rgba(20,10,0,0.55), inset 0 0 0 2px rgba(243,215,154,0.35)',
+                }}
+              >
+                <span className="font-serifEn text-[15px]" style={{ color: cover === 'wax' ? '#F3D79A' : '#3A2A10' }}>
+                  {cover === 'night' ? '✦' : '♥'}
+                </span>
+              </span>
+            )}
           </span>
         </button>
 

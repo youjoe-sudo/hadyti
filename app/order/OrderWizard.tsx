@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PACKAGES, packageById, type PackageId } from '@/lib/brand';
-import { THEMES, GIFT_FONTS } from '@/lib/giftLook';
+import { THEMES, GIFT_FONTS, GIFT_COVERS } from '@/lib/giftLook';
 import { compressImage } from '@/lib/compress';
 import { egp, isValidEgyptPhone } from '@/lib/format';
 import { submitOrder, finalizeMedia, type MediaItem } from './actions';
@@ -100,6 +100,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [giftFont, setGiftFont] = useState<string>(GIFT_FONTS[0].id);
   const [giftTheme, setGiftTheme] = useState<string>(THEMES[0].id);
+  const [giftCover, setGiftCover] = useState<string>(GIFT_COVERS[0].id);
   const [busyPhotos, setBusyPhotos] = useState(false);
   const [uploadNote, setUploadNote] = useState<string | null>(null);
   const [uploadPct, setUploadPct] = useState(0);
@@ -331,6 +332,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
     fd.set('open_at', openAt);
     fd.set('gift_font', giftFont);
     fd.set('gift_theme', giftTheme);
+    fd.set('gift_cover', giftCover);
     if (giftPassword.trim()) fd.set('gift_password', giftPassword.trim());
 
     try {
@@ -732,6 +734,50 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
                         style={{ background: `linear-gradient(150deg, ${t.top}, ${t.mid} 60%, ${t.deep})` }}
                       />
                       <span className="text-[12.5px] text-cream/80">{t.name}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <p className="field-label mt-5">شكل الظرف</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {GIFT_COVERS.map((c) => (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => setGiftCover(c.id)}
+                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-right transition-colors ${
+                        giftCover === c.id ? 'border-gold bg-gold/10' : 'border-white/10 hover:border-white/25'
+                      }`}
+                    >
+                      <span
+                        className="relative grid h-8 w-10 shrink-0 place-items-center overflow-hidden rounded-[3px]"
+                        style={{
+                          background:
+                            c.id === 'wax'
+                              ? 'linear-gradient(180deg,#3A1220,#0A0406)'
+                              : c.id === 'night'
+                              ? 'linear-gradient(180deg,#14203C,#080C16)'
+                              : c.id === 'ribbon'
+                              ? 'linear-gradient(180deg,#F8ECD3,#E4CCA1)'
+                              : 'linear-gradient(180deg,#F3E4C8,#DFC79A)',
+                          boxShadow: 'inset 0 0 0 1px rgba(201,169,97,0.5)',
+                        }}
+                      >
+                        {c.id === 'ribbon' && (
+                          <span className="absolute inset-y-0 left-1/2 w-[5px] -translate-x-1/2" style={{ background: 'linear-gradient(90deg,#C79B3C,#F0D89A,#C79B3C)' }} />
+                        )}
+                        {c.id === 'night' && (
+                          <span className="absolute inset-0" style={{ backgroundImage: 'radial-gradient(1px 1px at 20% 30%, #E8C778, transparent), radial-gradient(1px 1px at 70% 20%, #E8C778, transparent), radial-gradient(1px 1px at 55% 70%, #E8C778, transparent), radial-gradient(1px 1px at 85% 60%, #E8C778, transparent)' }} />
+                        )}
+                        <span
+                          className="relative z-10 h-2.5 w-2.5 rounded-full"
+                          style={{ background: c.id === 'wax' ? 'radial-gradient(circle at 35% 30%, #A81E2E, #6C0F1B)' : 'linear-gradient(180deg,#E8C778,#A9791C)' }}
+                        />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[12.5px] text-cream/80">{c.name}</span>
+                        <span className="block text-[10px] text-cream/35">{c.note}</span>
+                      </span>
                     </button>
                   ))}
                 </div>

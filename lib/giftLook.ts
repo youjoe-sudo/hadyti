@@ -135,6 +135,17 @@ export const GIFT_FONTS = [
   { id: 'cairo', name: 'القاهرة', cls: 'font-cairo', note: 'بسيط وواضح' },
 ] as const;
 
+export const GIFT_COVERS = [
+  { id: 'classic', name: 'ظرف كلاسيك', note: 'ورق كريمي وذهبي' },
+  { id: 'wax', name: 'ختم الشمع', note: 'غامق وفخم' },
+  { id: 'ribbon', name: 'شريطة دهبي', note: 'فيونكة دهبي' },
+  { id: 'night', name: 'ليل ونجوم', note: 'نجوم على كحلي' },
+] as const;
+
+export function coverById(id: string | null | undefined) {
+  return GIFT_COVERS.find((c) => c.id === id) ?? GIFT_COVERS[0];
+}
+
 export function themeById(id: string | null | undefined): GiftTheme {
   return THEMES.find((t) => t.id === id) ?? THEMES[0];
 }

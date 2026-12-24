@@ -7,7 +7,7 @@ import { getSong } from '@/lib/songs';
 import { formatCairoDateTime, formatCairoDate, formatCairoTime } from '@/lib/cairo';
 import { ORDER_COLS, type Order, type OrderPhoto } from '@/lib/types';
 import { giftCookieName, isUnlocked } from '@/lib/giftAuth';
-import { themeById, fontById } from '@/lib/giftLook';
+import { themeById, fontById, coverById } from '@/lib/giftLook';
 import GiftLocked from './GiftLocked';
 import GiftGate from './GiftGate';
 import GiftExperience from './GiftExperience';
@@ -19,7 +19,7 @@ export const fetchCache = 'force-no-store';
 const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
 
 type Loaded = {
-  order: Order & { gift_password?: string | null; gift_font?: string | null; gift_theme?: string | null };
+  order: Order & { gift_password?: string | null; gift_font?: string | null; gift_theme?: string | null; gift_cover?: string | null };
   photos: { url: string; caption: string | null; kind: 'image' | 'video' }[];
   audioUrl: string | null;
   songTitle: string;
@@ -30,7 +30,7 @@ async function loadGift(slug: string): Promise<Loaded | null> {
     const db = serviceClient();
     const { data, error } = await db
       .from('orders')
-      .select(`${ORDER_COLS}, gift_password, gift_font, gift_theme`)
+      .select(`${ORDER_COLS}, gift_password, gift_font, gift_theme, gift_cover`)
       .eq('gift_slug', slug)
       .maybeSingle();
     if (error || !data) return null;
@@ -112,6 +112,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       buyer={order.buyer_name}
       message={order.message}
       theme={themeById(order.gift_theme)}
+      cover={coverById(order.gift_cover).id}
       fontCls={fontById(order.gift_font).cls}
       photos={photos.map((p, i) => ({
         url: p.url,
