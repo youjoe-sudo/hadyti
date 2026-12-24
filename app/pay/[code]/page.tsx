@@ -10,6 +10,8 @@ import { ORDER_COLS, type Order } from '@/lib/types';
 import OrderStatusTimeline from '@/components/OrderStatusTimeline';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 export const metadata = { title: 'إتمام الطلب' };
 
 export default async function PayPage({ params }: { params: { code: string } }) {
@@ -114,7 +116,7 @@ export default async function PayPage({ params }: { params: { code: string } }) 
             <div>
               <p className="text-[13px] font-medium text-cream">هديتك تفضل بينك وبين اللي بتبعتها له</p>
               <p className="mt-1.5 text-[12px] leading-relaxed text-cream/45">
-                إحنا مش بنشوف لينك الهدية ولا الصور ولا الرسالة — اللي بيوصلنا هو بيانات الطلب والدفع بس، والوصول للهدية بيكون لصاحبها لوحده.
+                الرسالة والصور مش بتظهر لفريقنا في لوحة الطلبات — اللي بنشوفه بيانات الطلب والدفع بس. ولينك الهدية انت اللي بتبعته لصاحبها بنفسك؛ إحنا مش بنبعته ولا بنشاركه مع حد.
               </p>
             </div>
           </div>
@@ -125,7 +127,7 @@ export default async function PayPage({ params }: { params: { code: string } }) 
             <div className="mt-6 rounded-2xl border border-gold/25 bg-gold/[0.06] p-5 text-center">
               <p className="text-[13px] font-medium text-cream">صورك، انت اللي ترفعها</p>
               <p className="mt-1.5 text-[12px] leading-relaxed text-cream/45">
-                لو مش عايز تبعت صورك لنا، ارفعها بنفسك من اللينك الخاص ده. بتظهر في الهدية على طول، ومحدش من الفريق بيشوفها.
+                ارفع صورك بنفسك من اللينك الخاص ده — بتظهر في الهدية على طول، ومش بتظهر لفريقنا في لوحة الطلبات.
               </p>
               <Link href={`/p/${photoToken}`} className="btn-ghost mt-4 w-full !py-2.5 !text-[12.5px]">ارفع صور هديتك</Link>
             </div>

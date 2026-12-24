@@ -10,10 +10,17 @@ const url =
   'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
 const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
+// Every read must hit the database, never Next's fetch cache: order status,
+// names and settings change in the admin and the customer page has to show it
+// on the next request.
+const liveFetch = ((input: unknown, init?: unknown) =>
+  fetch(input as RequestInfo, { ...(init as RequestInit), cache: 'no-store' })) as typeof fetch;
+
 /** Service-role client: server only. Never import from a client component. */
 export function serviceClient(): SupabaseClient {
   return createClient(url, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: liveFetch },
   });
 }
 

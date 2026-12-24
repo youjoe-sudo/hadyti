@@ -40,7 +40,7 @@ export default async function PrivatePhotosPage({ params }: { params: { token: s
       <div className="container-x max-w-xl pt-10">
         <h1 className="font-display text-[24px] font-semibold text-cream">صور هدية {order.recipient_name}</h1>
         <p className="mt-2 text-[13px] leading-relaxed text-cream/45">
-          اللينك ده خاص بيك انت بس. الصور اللي هترفعها هنا بتوصل للهدية على طول، ومحدش من الفريق بيشوفها.
+          اللينك ده خاص بيك انت بس. الصور اللي هترفعها هنا بتوصل للهدية على طول، ومش بتظهر لفريقنا في لوحة الطلبات.
         </p>
 
         <div className="mt-7 rounded-2xl border border-white/10 bg-navy-soft/40 p-5">

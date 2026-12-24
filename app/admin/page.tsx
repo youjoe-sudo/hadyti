@@ -10,6 +10,8 @@ import AdminNav from '@/components/AdminNav';
 import { ORDER_COLS, type Order } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 export const metadata = { title: 'الطلبات', robots: { index: false, follow: false } };
 
 const PAID_STATUSES = ['paid', 'building', 'ready', 'delivered'];

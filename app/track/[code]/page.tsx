@@ -8,6 +8,8 @@ import { ORDER_COLS, type Order } from '@/lib/types';
 import OrderStatusTimeline from '@/components/OrderStatusTimeline';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 export const metadata = { title: 'حالة الطلب' };
 
 export default async function TrackOrderPage({ params }: { params: { code: string } }) {
@@ -81,7 +83,7 @@ export default async function TrackOrderPage({ params }: { params: { code: strin
 
             <p className="text-[12.5px] text-cream/60">صور هديتك</p>
 
-            <p className="mt-1.5 text-[12px] leading-relaxed text-cream/40">تقدر تضيف أو تغيّر الصور بنفسك من اللينك الخاص ده — محدش من الفريق بيشوفها.</p>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-cream/40">تقدر تضيف أو تغيّر الصور بنفسك من اللينك الخاص ده — الصور مش بتظهر لفريقنا في لوحة الطلبات.</p>
 
             <Link href={`/p/${photoToken}`} className="mt-3 inline-block text-[12.5px] text-gold-light hover:underline">افتح لينك الصور</Link>
 
