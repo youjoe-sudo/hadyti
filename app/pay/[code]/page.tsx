@@ -13,9 +13,14 @@ export const metadata = { title: 'إتمام الطلب' };
 
 export default async function PayPage({ params }: { params: { code: string } }) {
   const db = serviceClient();
-  const { data } = await db.from('orders').select(ORDER_COLS).eq('code', params.code.toUpperCase()).maybeSingle();
+  const { data } = await db
+    .from('orders')
+    .select(`${ORDER_COLS}, photo_token`)
+    .eq('code', params.code.toUpperCase())
+    .maybeSingle();
   if (!data) notFound();
-  const order = data as Order;
+  const order = data as unknown as Order & { photo_token?: string | null };
+  const photoToken = order.photo_token ?? null;
   const pkg = packageById(order.package_id);
 
   return (
@@ -79,6 +84,16 @@ export default async function PayPage({ params }: { params: { code: string } }) 
         </div>
 
         <div className="mt-6 flex flex-col items-center gap-3">
+          {photoToken && (
+            <div className="mt-6 rounded-2xl border border-gold/25 bg-gold/[0.06] p-5 text-center">
+              <p className="text-[13px] font-medium text-cream">صورك، انت اللي ترفعها</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-cream/45">
+                لو مش عايز تبعت صورك لنا، ارفعها بنفسك من اللينك الخاص ده. بتظهر في الهدية على طول، ومحدش من الفريق بيشوفها.
+              </p>
+              <Link href={`/p/${photoToken}`} className="btn-ghost mt-4 w-full !py-2.5 !text-[12.5px]">ارفع صور هديتك</Link>
+            </div>
+          )}
+
           <Link href={`/track/${order.code}`} className="text-[13px] text-gold-light hover:underline">
             تابع حالة الطلب
           </Link>

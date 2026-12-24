@@ -14,12 +14,13 @@ export default async function TrackOrderPage({ params }: { params: { code: strin
   const db = serviceClient();
   const { data } = await db
     .from('orders')
-    .select(`${ORDER_COLS}, gift_password`)
+    .select(`${ORDER_COLS}, gift_password, photo_token`)
     .eq('code', decodeURIComponent(params.code).toUpperCase())
     .maybeSingle();
   if (!data) notFound();
   const order = data as unknown as Order & { gift_password?: string | null };
   const giftPassword = order.gift_password ?? null;
+  const photoToken = (order as { photo_token?: string | null }).photo_token ?? null;
   const pkg = packageById(order.package_id);
   const currentIndex = STATUS_FLOW.findIndex((s) => s.id === order.status);
   const cancelled = order.status === 'cancelled';
@@ -108,6 +109,21 @@ export default async function TrackOrderPage({ params }: { params: { code: strin
         {order.status === 'new' && (
           <Link href={`/pay/${order.code}`} className="btn-ghost mt-8 w-full">كمّل الدفع</Link>
         )}
+
+        {photoToken && (
+
+          <div className="mt-6 rounded-2xl border border-white/10 bg-navy-soft/40 p-4">
+
+            <p className="text-[12.5px] text-cream/60">صور هديتك</p>
+
+            <p className="mt-1.5 text-[12px] leading-relaxed text-cream/40">تقدر تضيف أو تغيّر الصور بنفسك من اللينك الخاص ده — محدش من الفريق بيشوفها.</p>
+
+            <Link href={`/p/${photoToken}`} className="mt-3 inline-block text-[12.5px] text-gold-light hover:underline">افتح لينك الصور</Link>
+
+          </div>
+
+        )}
+
 
         {!cancelled && (
           <div className="mt-6 rounded-2xl border border-white/10 bg-navy-soft/40 p-4 text-center">

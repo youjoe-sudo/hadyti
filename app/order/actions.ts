@@ -1,4 +1,5 @@
 'use server';
+import { randomUUID } from 'crypto';
 
 import { serviceClient } from '@/lib/supabase';
 import { cairoWallTimeToUtc } from '@/lib/cairo';
@@ -75,6 +76,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       open_at: openAt.toISOString(),
       status: 'new',
       buyer_ip: ip,
+      photo_token: randomUUID().replace(/-/g, ''),
     })
     .select('id, code')
     .single();

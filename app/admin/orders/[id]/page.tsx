@@ -88,26 +88,15 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
             )}
           </div>
 
-          <details className="group rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
-            <summary className="flex cursor-pointer list-none items-center justify-between text-[12.5px] text-cream/60">
-              <span>صور الهدية ({photos.length})</span>
-              <span className="text-cream/30 transition-transform group-open:rotate-180">▾</span>
-            </summary>
-            <div className="mt-3">
-            {photos.length === 0 ? (
-              <p className="text-[12.5px] text-cream/30">مفيش صور.</p>
-            ) : (
-              <div className="grid grid-cols-3 gap-2">
-                {photos.map((p) => (
-                  <a key={p.id} href={p.url ?? '#'} target="_blank" rel="noreferrer" className="aspect-square overflow-hidden rounded-xl border border-white/10">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={p.url ?? ''} alt="" className="h-full w-full object-cover" />
-                  </a>
-                ))}
-              </div>
-            )}
-            </div>
-          </details>
+          <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
+            <p className="text-[12.5px] text-cream/60">
+              الصور: <span className="num text-cream">{photos.length}</span>
+              {photos.length === 0 ? ' — لسه مرفوعة' : ' — مرفوعة من العميل'}
+            </p>
+            <p className="mt-2 text-[11.5px] leading-relaxed text-cream/35">
+              صور الهدية خاصة. العميل بيرفعها من اللينك الخاص بتاعه، ومش بتظهر هنا للفريق — بتظهر بس في الهدية نفسها.
+            </p>
+          </div>
 
           <div className="rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
             <p className="mb-3 text-[11.5px] text-cream/40">الأغنية</p>
