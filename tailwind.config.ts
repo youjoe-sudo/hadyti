@@ -20,6 +20,11 @@ const config: Config = {
         quran: ['var(--font-quran)', 'serif'],
         playfair: ['var(--font-playfair)', 'serif'],
         marcellus: ['var(--font-marcellus)', 'serif'],
+        messiri: ['var(--font-messiri)', 'serif'],
+        rakkas: ['var(--font-rakkas)', 'serif'],
+        katibeh: ['var(--font-katibeh)', 'serif'],
+        marhey: ['var(--font-marhey)', 'sans-serif'],
+        cairo: ['var(--font-cairo)', 'sans-serif'],
       },
       borderRadius: { xl2: '1.5rem', xl3: '2rem' },
       boxShadow: {

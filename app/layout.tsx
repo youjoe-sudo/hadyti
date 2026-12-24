@@ -11,6 +11,11 @@ import {
   Playfair_Display,
   Marcellus,
   Inter,
+  El_Messiri,
+  Rakkas,
+  Katibeh,
+  Marhey,
+  Cairo,
 } from 'next/font/google';
 import './globals.css';
 
@@ -93,6 +98,41 @@ const inter = Inter({
   display: 'swap',
 });
 
+const messiri = El_Messiri({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '600', '700'],
+  variable: '--font-messiri',
+  display: 'swap',
+});
+
+const rakkas = Rakkas({
+  subsets: ['arabic'],
+  weight: ['400'],
+  variable: '--font-rakkas',
+  display: 'swap',
+});
+
+const katibeh = Katibeh({
+  subsets: ['arabic'],
+  weight: ['400'],
+  variable: '--font-katibeh',
+  display: 'swap',
+});
+
+const marhey = Marhey({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '600'],
+  variable: '--font-marhey',
+  display: 'swap',
+});
+
+const cairo = Cairo({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '600', '800'],
+  variable: '--font-cairo',
+  display: 'swap',
+});
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadyti.vercel.app';
 
 export const metadata: Metadata = {
@@ -124,7 +164,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${alex.variable} ${amiri.variable} ${cormorant.variable} ${ruqaa.variable} ${kufi.variable} ${lalezar.variable} ${quran.variable} ${playfair.variable} ${marcellus.variable} ${inter.variable}`}>
+    <html lang="ar" dir="rtl" className={`${plex.variable} ${alex.variable} ${amiri.variable} ${cormorant.variable} ${ruqaa.variable} ${kufi.variable} ${lalezar.variable} ${quran.variable} ${playfair.variable} ${marcellus.variable} ${inter.variable} ${messiri.variable} ${rakkas.variable} ${katibeh.variable} ${marhey.variable} ${cairo.variable}`}>
       <body className="min-h-screen bg-navy font-sans antialiased">{children}</body>
     </html>
   );
