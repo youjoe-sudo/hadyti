@@ -145,7 +145,6 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
         <div className={`relative transition-opacity duration-500 ${outOfEnvelope ? 'opacity-0' : 'opacity-100'}`}>
           <p className="text-center font-marcellus text-[11px] uppercase tracking-[0.45em] text-[#D8B978]/70">a gift for</p>
           <h1 className={`mt-3 text-center ${fontCls} text-[46px] leading-[1.35] text-[var(--g-text)] sm:text-[62px]`}>{recipient}</h1>
-          <p className="mt-2 text-center font-kufi text-[13px] text-[#E3C9A0]/60">من {buyer}</p>
         </div>
 
         <button

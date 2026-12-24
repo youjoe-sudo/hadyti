@@ -18,7 +18,7 @@ export async function POST(req: Request) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) return NextResponse.json({ error: 'bad id' }, { status: 400 });
 
   const db = serviceClient();
-  const path = `${id}.mp3`;
+  const path = `${id}-${Date.now().toString(36)}.mp3`;
   const { data, error } = await db.storage.from('songs').createSignedUploadUrl(path, { upsert: true });
   if (error || !data) {
     console.error('signed upload url', error);

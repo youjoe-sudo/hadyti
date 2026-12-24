@@ -179,8 +179,12 @@ export async function uploadSong(formData: FormData) {
 
 export async function saveSongPath(id: string, path: string): Promise<{ ok: boolean }> {
   await guard();
-  if (!/^[0-9a-f-]{36}$/i.test(id) || !path.startsWith(`${id}.`)) return { ok: false };
+  if (!/^[0-9a-f-]{36}$/i.test(id) || !path.startsWith(`${id}-`)) return { ok: false };
   const db = serviceClient();
+
+  const { data: current } = await db.from('orders').select('song_audio_path').eq('id', id).maybeSingle();
+  const previous = (current as { song_audio_path?: string | null } | null)?.song_audio_path ?? null;
+
   const { error } = await db
     .from('orders')
     .update({ song_audio_path: path, updated_at: new Date().toISOString() })
@@ -189,6 +193,18 @@ export async function saveSongPath(id: string, path: string): Promise<{ ok: bool
     console.error('save song path', error);
     return { ok: false };
   }
+
+  // remove every older file for this order so a replacement never leaves two
+  const { data: files } = await db.storage.from('songs').list('', { limit: 1000, search: id });
+  const stale = (files ?? [])
+    .map((f) => f.name)
+    .filter((name) => name.startsWith(id) && name !== path);
+  if (previous && previous !== path && !stale.includes(previous)) stale.push(previous);
+  if (stale.length) {
+    const { error: rmError } = await db.storage.from('songs').remove(stale);
+    if (rmError) console.error('remove old songs', rmError);
+  }
+
   revalidatePath(`/admin/orders/${id}`);
   return { ok: true };
 }
