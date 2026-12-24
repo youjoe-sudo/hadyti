@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 type Props = {
   src: string;
   title: string;
-  artist: string;
   autoPlay: boolean;
 };
 
@@ -16,7 +15,7 @@ function clock(sec: number) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export default function VintagePlayer({ src, title, artist, autoPlay }: Props) {
+export default function VintagePlayer({ src, title, autoPlay }: Props) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -153,8 +152,6 @@ export default function VintagePlayer({ src, title, artist, autoPlay }: Props) {
                 {clock(progress * duration)} / {duration ? clock(duration) : '--:--'}
               </span>
             </div>
-            <p className="truncate font-kufi text-[10.5px] text-[var(--g-text)]/40">{artist}</p>
-
             {/* radio dial: scale + needle */}
             <div
               onClick={seek}

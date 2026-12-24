@@ -294,7 +294,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
       </section>
 
       {/* ── music ────────────────────────────────── */}
-      {audioUrl && <VintagePlayer src={audioUrl} title={songTitle} artist={songArtist} autoPlay={opened} />}
+      {audioUrl && <VintagePlayer src={audioUrl} title={songTitle} autoPlay={opened} />}
     </div>
   );
 }
