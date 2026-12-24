@@ -9,6 +9,8 @@ import GiftLocked from './GiftLocked';
 import GiftExperience from './GiftExperience';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+export const fetchCache = 'force-no-store';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadyti.vercel.app';
 
