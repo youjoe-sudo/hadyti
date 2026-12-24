@@ -120,7 +120,7 @@ export default function Home() {
             <div className="animate-floaty rounded-[30px] border border-gold/30 bg-gradient-to-b from-[#101827] to-[#0A0F18] p-6 shadow-card">
               <div className="flex items-start justify-between">
                 <div>
-                  <p className="text-[11.5px] tracking-wide text-cream/40">هدية لـ</p>
+                  <p className="text-[11.5px] text-cream/40">هدية لـ</p>
                   <p className="mt-1 font-display text-[26px] font-semibold text-cream">سارة</p>
                 </div>
                 <div className="grid h-12 w-12 place-items-center rounded-full border border-gold/40 bg-gold/10">
@@ -183,7 +183,7 @@ export default function Home() {
         <div className="container-x">
           <Reveal>
             <div className="mb-14 max-w-xl">
-              <p className="mb-3 text-[12.5px] tracking-[0.18em] text-gold/70">إزاي بتشتغل</p>
+              <p className="mb-3 text-[12.5px] text-gold/70">إزاي بتشتغل</p>
               <h2 className="font-display text-[30px] font-semibold leading-snug text-cream sm:text-[38px]">
                 أربع خطوات، وهديتك جاهزة
               </h2>
@@ -210,7 +210,7 @@ export default function Home() {
         <div className="container-x relative">
           <Reveal>
             <div className="mb-14 text-center">
-              <p className="mb-3 text-[12.5px] tracking-[0.18em] text-gold/70">الباقات</p>
+              <p className="mb-3 text-[12.5px] text-gold/70">الباقات</p>
               <h2 className="font-display text-[30px] font-semibold text-cream sm:text-[38px]">اختار اللي يناسبك</h2>
               <p className="mx-auto mt-4 max-w-md text-[14px] leading-relaxed text-cream/45">
                 كل الباقات فيها لينك هدية بيفتح في الوقت اللي تحدده. الفرق في التفاصيل.
@@ -269,7 +269,7 @@ export default function Home() {
           <Reveal>
             <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="mb-3 text-[12.5px] tracking-[0.18em] text-gold/70">أمثلة</p>
+                <p className="mb-3 text-[12.5px] text-gold/70">أمثلة</p>
                 <h2 className="font-display text-[30px] font-semibold text-cream sm:text-[38px]">شوف هدية حقيقية</h2>
               </div>
               <p className="max-w-xs text-[13.5px] leading-relaxed text-cream/40">
@@ -317,7 +317,7 @@ export default function Home() {
         <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <Reveal>
             <div>
-              <p className="mb-3 text-[12.5px] tracking-[0.18em] text-gold/70">أسئلة</p>
+              <p className="mb-3 text-[12.5px] text-gold/70">أسئلة</p>
               <h2 className="font-display text-[30px] font-semibold leading-snug text-cream sm:text-[36px]">
                 حاجة مش واضحة؟
               </h2>

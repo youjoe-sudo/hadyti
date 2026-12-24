@@ -15,7 +15,7 @@ export default function Footer() {
         </div>
 
         <div className="text-[14px]">
-          <h4 className="mb-4 text-[13px] font-semibold tracking-wide text-gold/80">الموقع</h4>
+          <h4 className="mb-4 text-[13px] font-semibold text-gold/80">الموقع</h4>
           <ul className="space-y-2.5 text-cream/55">
             <li><Link href="/order" className="hover:text-cream">اطلب هدية</Link></li>
             <li><Link href="/track" className="hover:text-cream">تتبّع طلبك</Link></li>
@@ -25,7 +25,7 @@ export default function Footer() {
         </div>
 
         <div className="text-[14px]">
-          <h4 className="mb-4 text-[13px] font-semibold tracking-wide text-gold/80">تواصل معانا</h4>
+          <h4 className="mb-4 text-[13px] font-semibold text-gold/80">تواصل معانا</h4>
           <ul className="space-y-2.5 text-cream/55">
             <li dir="ltr" className="text-right"><a href={`https://wa.me/2${BRAND.vodafoneCash}`} className="hover:text-cream">{BRAND.vodafoneCash}</a></li>
             <li dir="ltr" className="text-right"><a href={`mailto:${BRAND.email}`} className="hover:text-cream">{BRAND.email}</a></li>

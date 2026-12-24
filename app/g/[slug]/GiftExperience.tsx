@@ -199,7 +199,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
         </button>
 
         <p
-          className={`mt-10 font-kufi text-[13px] tracking-wide text-[var(--g-accent)]/70 transition-opacity duration-500 ${
+          className={`mt-10 font-kufi text-[13px] text-[var(--g-accent)]/70 transition-opacity duration-500 ${
             phase === 'closed' ? 'animate-pulse opacity-100' : 'opacity-0'
           }`}
         >
@@ -253,7 +253,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
                 <figure key={p.url} className="polaroid shrink-0 snap-center" style={{ transform: `rotate(${i % 2 === 0 ? -2.4 : 2.1}deg)` }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.url} alt="" className="h-[320px] w-[250px] object-cover" loading={i < 2 ? 'eager' : 'lazy'} />
-                  <figcaption className="mt-3 text-center font-playfair text-[14px] italic tracking-wide text-[#5A4A36]">{p.month}</figcaption>
+                  <figcaption className="mt-3 text-center font-playfair text-[14px] italic text-[#5A4A36]">{p.month}</figcaption>
                 </figure>
               ))}
             </div>
@@ -313,7 +313,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
       <section className={`relative px-6 pb-20 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-sm text-center">
           <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[var(--g-accent)]/30 to-transparent" />
-          <a href="/order" className="inline-block font-lalezar text-[15px] tracking-wide text-[var(--g-accent)] opacity-80 underline-offset-8 transition-opacity hover:opacity-100 hover:underline">
+          <a href="/order" className="inline-block font-lalezar text-[15px] text-[var(--g-accent)] opacity-80 underline-offset-8 transition-opacity hover:opacity-100 hover:underline">
             اعمل هدية زي دي
           </a>
         </div>
