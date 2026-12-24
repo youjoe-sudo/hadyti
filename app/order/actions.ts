@@ -53,6 +53,11 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
   }
 
   const giftFont = String(formData.get('gift_font') ?? '').trim() || null;
+  const giftPasswordRaw = String(formData.get('gift_password') ?? '').trim();
+  if (giftPasswordRaw.length > 0 && giftPasswordRaw.length < 4) {
+    return { ok: false, error: 'باسوورد الهدية ٤ حروف على الأقل — أو سيبها فاضية.' };
+  }
+  if (giftPasswordRaw.length > 30) return { ok: false, error: 'باسوورد الهدية طويل — ٣٠ حرف كفاية.' };
   const giftTheme = String(formData.get('gift_theme') ?? '').trim() || null;
 
   const db = serviceClient();
@@ -95,6 +100,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       photo_token: photoToken,
       gift_font: giftFont,
       gift_theme: giftTheme,
+      gift_password: giftPasswordRaw || null,
     })
     .select('id, code, photo_token')
     .single();

@@ -7,6 +7,7 @@ import { formatCairoDateTime } from '@/lib/cairo';
 import CopyButton from '@/components/CopyButton';
 import ProofUpload from '@/components/ProofUpload';
 import { ORDER_COLS, type Order } from '@/lib/types';
+import OrderStatusTimeline from '@/components/OrderStatusTimeline';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'إتمام الطلب' };
@@ -15,11 +16,11 @@ export default async function PayPage({ params }: { params: { code: string } }) 
   const db = serviceClient();
   const { data } = await db
     .from('orders')
-    .select(`${ORDER_COLS}, photo_token`)
+    .select(`${ORDER_COLS}, photo_token, gift_password`)
     .eq('code', params.code.toUpperCase())
     .maybeSingle();
   if (!data) notFound();
-  const order = data as unknown as Order & { photo_token?: string | null };
+  const order = data as unknown as Order & { photo_token?: string | null; gift_password?: string | null };
   const photoToken = order.photo_token ?? null;
   const pkg = packageById(order.package_id);
 
@@ -53,6 +54,25 @@ export default async function PayPage({ params }: { params: { code: string } }) 
             <br />
             بتفتح {formatCairoDateTime(order.open_at)}
           </p>
+          {order.gift_password && (
+            <p className="mt-3 rounded-xl border border-white/10 bg-navy/40 px-3.5 py-2.5 text-[12px] text-cream/50">
+              باسوورد الهدية اللي اخترتها: <span className="font-serifEn text-[14px] tracking-[0.15em] text-cream" dir="ltr">{order.gift_password}</span>
+              <span className="mt-1 block text-[11px] text-cream/35">ابعتها لصاحب الهدية في رسالة لوحدها.</span>
+            </p>
+          )}
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-white/10 bg-navy-soft/40 p-5">
+          <div className="flex items-center justify-between">
+            <p className="text-[13px] font-semibold text-cream">حالة طلبك</p>
+            <Link href={`/track/${order.code}`} className="text-[11.5px] text-gold-light hover:underline">
+              الصفحة الكاملة
+            </Link>
+          </div>
+          <p className="mt-1 text-[11.5px] text-cream/35">بتتحدّث أول ما نستلم الدفع ونبدأ نشتغل — افتح الصفحة دي في أي وقت.</p>
+          <div className="mt-5">
+            <OrderStatusTimeline status={order.status} hasProof={Boolean(order.proof_path)} compact />
+          </div>
         </div>
 
         <div className="mt-5 space-y-3">
@@ -81,6 +101,23 @@ export default async function PayPage({ params }: { params: { code: string } }) 
 
         <div className="mt-7">
           <ProofUpload code={order.code} hasProof={Boolean(order.proof_path)} />
+        </div>
+
+        <div className="mt-6 rounded-2xl border border-gold/20 bg-gradient-to-b from-gold/[0.05] to-transparent p-5">
+          <div className="flex items-start gap-3">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-gold/35 bg-gold/10 text-gold">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                <rect x="4" y="10" width="16" height="10" rx="2" />
+                <path d="M8 10V7a4 4 0 018 0v3" />
+              </svg>
+            </span>
+            <div>
+              <p className="text-[13px] font-medium text-cream">هديتك تفضل بينك وبين اللي بتبعتها له</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-cream/45">
+                إحنا مش بنشوف لينك الهدية ولا الصور ولا الرسالة — اللي بيوصلنا هو بيانات الطلب والدفع بس، والوصول للهدية بيكون لصاحبها لوحده.
+              </p>
+            </div>
+          </div>
         </div>
 
         <div className="mt-6 flex flex-col items-center gap-3">

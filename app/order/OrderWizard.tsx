@@ -94,6 +94,8 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
   const [songUpload, setSongUpload] = useState<SongUpload | null>(null);
   const [openAt, setOpenAt] = useState(defaultOpenAt);
   const [buyer, setBuyer] = useState('');
+  const [giftPassword, setGiftPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
   const [phone, setPhone] = useState('');
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
   const [giftFont, setGiftFont] = useState<string>(GIFT_FONTS[0].id);
@@ -254,6 +256,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
       if (new Date(openAt).getTime() < Date.now() - 1000 * 60 * 60 * 24 * 400) return 'اختار وقت صح.';
       if (buyer.trim().length < 2) return 'اكتب اسمك.';
       if (!isValidEgyptPhone(phone)) return 'رقم الموبايل لازم يبقى ١١ رقم ويبدأ بـ ٠١.';
+      if (giftPassword.trim().length > 0 && giftPassword.trim().length < 4) return 'باسوورد الهدية ٤ حروف على الأقل — أو سيبها فاضية.';
     }
     return null;
   }
@@ -328,6 +331,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
     fd.set('open_at', openAt);
     fd.set('gift_font', giftFont);
     fd.set('gift_theme', giftTheme);
+    if (giftPassword.trim()) fd.set('gift_password', giftPassword.trim());
 
     try {
       const res = await submitOrder(fd);
@@ -814,6 +818,45 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
               </div>
             </div>
             <p className="mt-3 text-[12px] text-cream/30">الرقم ده بنكلمك عليه لو محتاجين نأكد حاجة في الطلب.</p>
+
+            <div className="mt-7 rounded-2xl border border-white/10 bg-navy-soft/40 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-[13px] font-medium text-cream">باسوورد للهدية (اختياري)</p>
+                  <p className="mt-1 text-[11.5px] leading-relaxed text-cream/40">
+                    لو حابب الهدية متتفتحش غير بكلمة سر انت تختارها، اكتبها هنا. سيبها فاضية لو مش عايزها.
+                  </p>
+                </div>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border border-gold/30 bg-gold/10 text-gold">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round">
+                    <rect x="4" y="10" width="16" height="10" rx="2" />
+                    <path d="M8 10V7a4 4 0 018 0v3" />
+                  </svg>
+                </span>
+              </div>
+              <div className="mt-3 flex items-center gap-2">
+                <input
+                  id="giftPassword"
+                  type={showPw ? 'text' : 'password'}
+                  className="field num !py-2.5 text-[14px]"
+                  placeholder="مثال: 2027"
+                  value={giftPassword}
+                  maxLength={30}
+                  autoComplete="new-password"
+                  onChange={(e) => setGiftPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPw((v) => !v)}
+                  className="shrink-0 rounded-xl border border-white/10 px-3 py-2 text-[11.5px] text-cream/55 hover:text-cream"
+                >
+                  {showPw ? 'اخفيها' : 'وريها'}
+                </button>
+              </div>
+              {giftPassword.trim().length > 0 && (
+                <p className="mt-2 text-[11px] text-cream/35">هتظهرلك في صفحة الطلب عشان تبعتها لصاحب الهدية في رسالة لوحدها.</p>
+              )}
+            </div>
           </div>
         )}
 
@@ -832,6 +875,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
                 ['الصور', photos.length ? `${photos.length} صور` : 'بدون صور'],
                 ['من', buyer || '—'],
                 ['الموبايل', phone || '—'],
+                ['باسوورد الهدية', giftPassword.trim() ? giftPassword.trim() : 'بدون'],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-start justify-between gap-6 bg-navy px-4 py-3.5">
                   <span className="text-[12.5px] text-cream/40">{k}</span>
