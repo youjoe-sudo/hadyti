@@ -279,8 +279,8 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
               type="button"
               onMouseEnter={dodge}
               onClick={dodge}
-              style={{ transform: `translate(${offset.x}px, ${offset.y}px)`, backgroundImage: 'linear-gradient(180deg,#F3D79A,#D8A63F)' }}
-              className={`rounded-full px-9 py-3 font-lalezar text-[17px] text-[#2A1A0E] shadow-[0_18px_40px_-16px_rgba(224,176,74,0.65)] transition-transform duration-500 ${
+              style={{ transform: surrendered ? 'none' : `translate(${offset.x}px, ${offset.y}px)`, backgroundImage: 'linear-gradient(180deg,#F3D79A,#D8A63F)' }}
+              className={`whitespace-nowrap rounded-full px-9 py-3 font-lalezar text-[17px] text-[#2A1A0E] shadow-[0_18px_40px_-16px_rgba(224,176,74,0.65)] transition-transform duration-500 ${
                 surrendered ? 'opacity-75' : ''
               }`}
             >
