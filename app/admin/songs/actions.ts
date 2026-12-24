@@ -36,18 +36,19 @@ function extOf(file: File) {
   return ['mp3', 'm4a', 'aac', 'wav', 'ogg', 'webm', 'opus'].includes(fromName) ? fromName : 'mp3';
 }
 
-async function uploadAudio(file: File, slug: string) {
+async function uploadAudio(file: File, slug: string): Promise<{ path: string | null; error?: string }> {
   const db = serviceClient();
   const path = `library/${slug}.${extOf(file)}`;
-  const up = await db.storage.from('songs').upload(path, file, {
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const up = await db.storage.from('songs').upload(path, bytes, {
     contentType: file.type || 'audio/mpeg',
     upsert: true,
   });
   if (up.error) {
     console.error('library audio upload', up.error);
-    return null;
+    return { path: null, error: up.error.message };
   }
-  return path;
+  return { path };
 }
 
 function slugFor(title: string) {
@@ -74,8 +75,9 @@ export async function addLibrarySong(formData: FormData) {
 
   const db = serviceClient();
   const id = slugFor(title);
-  const path = await uploadAudio(file, id);
-  if (!path) redirect('/admin/songs?err=upload');
+  const up = await uploadAudio(file, id);
+  if (!up.path) redirect(`/admin/songs?err=upload&m=${encodeURIComponent((up.error ?? '').slice(0, 90))}`);
+  const path = up.path;
 
   const { data: maxRow } = await db
     .from('songs')
@@ -124,7 +126,8 @@ export async function updateLibrarySong(formData: FormData) {
   if (file && file.size <= MAX_BYTES) {
     const { data: current } = await db.from('songs').select('audio_path').eq('id', id).maybeSingle();
     const previous = (current as { audio_path?: string | null } | null)?.audio_path ?? null;
-    const path = await uploadAudio(file, id);
+    const up = await uploadAudio(file, id);
+    const path = up.path;
     if (path) {
       patch.audio_path = path;
       if (previous && previous !== path) {

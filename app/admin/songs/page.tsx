@@ -19,7 +19,7 @@ const MESSAGES: Record<string, string> = {
   db: 'الملف اترفع بس ماعرفناش نحفظ الأغنية. جرّب تاني.',
 };
 
-export default async function SongsPage({ searchParams }: { searchParams?: { err?: string; ok?: string } }) {
+export default async function SongsPage({ searchParams }: { searchParams?: { err?: string; ok?: string; m?: string } }) {
   await requireAdmin();
   const songs = await listAllSongs();
   const db = serviceClient();
@@ -49,7 +49,7 @@ export default async function SongsPage({ searchParams }: { searchParams?: { err
 
         {searchParams?.err && (
           <div className="mt-5 rounded-xl border border-[#8C2F39]/50 bg-[#8C2F39]/10 px-4 py-3 text-[12.5px] text-[#E6A3A9]">
-            {MESSAGES[searchParams.err] ?? 'حصلت مشكلة. جرّب تاني.'}
+            {MESSAGES[searchParams.err] ?? 'حصلت مشكلة. جرّب تاني.'}{searchParams.m ? ` (${searchParams.m})` : ''}
           </div>
         )}
         {searchParams?.ok && (
