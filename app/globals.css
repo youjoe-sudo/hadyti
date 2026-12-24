@@ -190,3 +190,31 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
 
 .slow-in { opacity: 0; transform: translateY(26px); transition: opacity 1.4s cubic-bezier(0.2, 0.7, 0.2, 1), transform 1.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .slow-in.in { opacity: 1; transform: none; }
+
+/* ── gift page: reveal + envelope ─────────────────────────── */
+@keyframes writeIn {
+  from { clip-path: inset(0 0 0 100%); }
+  to { clip-path: inset(0 0 0 0); }
+}
+.write-in {
+  clip-path: inset(0 0 0 100%);
+  animation: writeIn 1.6s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+}
+
+@keyframes unfoldIn {
+  0% { transform: perspective(1400px) rotateX(-88deg) translateY(18px); opacity: 0; }
+  55% { opacity: 1; }
+  100% { transform: perspective(1400px) rotateX(0deg) translateY(0); opacity: 1; }
+}
+.unfold-in { animation: unfoldIn 1.25s cubic-bezier(0.2, 0.75, 0.25, 1) forwards; transform-origin: top center; }
+
+@keyframes gateShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(3px); }
+}
+.gate-shake { animation: gateShake 0.45s ease-in-out; }
+
+.emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji', sans-serif; }

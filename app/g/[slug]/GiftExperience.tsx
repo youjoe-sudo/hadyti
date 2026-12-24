@@ -14,6 +14,8 @@ type Props = {
   audioUrl: string | null;
 };
 
+type Phase = 'closed' | 'flap' | 'slide' | 'grow' | 'unfold' | 'open';
+
 const DODGES = [
   'لسه بتفكر؟',
   'خد وقتك…',
@@ -24,7 +26,7 @@ const DODGES = [
 ];
 
 export default function GiftExperience({ recipient, buyer, message, photos, songTitle, songArtist, audioUrl }: Props) {
-  const [opened, setOpened] = useState(false);
+  const [phase, setPhase] = useState<Phase>('closed');
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [dodges, setDodges] = useState(0);
@@ -33,14 +35,26 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
   const [index, setIndex] = useState(0);
   const audioRef = useRef<HTMLAudioElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  // ?slow=1 stretches the opening animation, for filming the promo
+  const speed = useMemo(() => {
+    if (typeof window === 'undefined') return 1;
+    return new URLSearchParams(window.location.search).get('slow') ? 2.4 : 1;
+  }, []);
+
+  const opened = phase === 'open';
+  const outOfEnvelope = phase === 'slide' || phase === 'grow' || phase === 'unfold' || phase === 'open';
 
   const lines = useMemo(() => {
     const all = message.split('\n').map((l) => l.trim()).filter(Boolean);
-    // the recipient name is already typed at the top of the sheet
     if (all.length > 1 && all[0].replace(/[،,:]+$/, '') === recipient) return all.slice(1);
     return all;
   }, [message, recipient]);
+
   const surrendered = dodges >= 6;
+
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
   useEffect(() => {
     if (!opened || !audioUrl) return;
@@ -49,6 +63,16 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
     a.volume = 0.8;
     a.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
   }, [opened, audioUrl]);
+
+  function openGift() {
+    if (phase !== 'closed') return;
+    const at = (ms: number, fn: () => void) => timers.current.push(setTimeout(fn, ms * speed));
+    setPhase('flap');
+    at(820, () => setPhase('slide'));
+    at(1750, () => setPhase('grow'));
+    at(2900, () => setPhase('unfold'));
+    at(3350, () => setPhase('open'));
+  }
 
   function toggleAudio() {
     const a = audioRef.current;
@@ -92,65 +116,105 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
         />
       )}
 
-      {/* ── envelope ─────────────────────────────── */}
+      {/* ── envelope: flap opens, letter slides out, grows, unfolds ── */}
       <div
-        className={`fixed inset-0 z-40 flex flex-col items-center justify-center px-6 transition-all duration-[1600ms] ${
-          opened ? 'pointer-events-none -translate-y-6 opacity-0' : 'opacity-100'
+        className={`fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden px-6 transition-all duration-[900ms] ${
+          phase === 'unfold' || phase === 'open' ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
         style={{ background: 'radial-gradient(120% 80% at 50% 0%, #3A1220 0%, #1B080E 45%, #0A0406 100%)' }}
       >
         <div className="gift-stars pointer-events-none absolute inset-0" />
-        <p className="relative font-serifEn text-[11px] uppercase tracking-[0.45em] text-[#D8B978]/70">a gift for</p>
-        <h1 className="relative mt-3 font-serifAr text-[44px] leading-tight text-[#F6EBD6] sm:text-[58px]">{recipient}</h1>
-        <p className="relative mt-3 font-serifAr text-[13px] text-[#E3C9A0]/60">من {buyer}</p>
+
+        <div className={`relative transition-opacity duration-500 ${outOfEnvelope ? 'opacity-0' : 'opacity-100'}`}>
+          <p className="text-center font-marcellus text-[11px] uppercase tracking-[0.45em] text-[#D8B978]/70">a gift for</p>
+          <h1 className="mt-3 text-center font-ruqaa text-[46px] leading-[1.35] text-[#F6EBD6] sm:text-[62px]">{recipient}</h1>
+          <p className="mt-2 text-center font-kufi text-[13px] text-[#E3C9A0]/60">من {buyer}</p>
+        </div>
 
         <button
           type="button"
-          onClick={() => setOpened(true)}
-          className="group relative mt-14 block"
+          onClick={openGift}
           aria-label="افتح الهدية"
+          className={`relative mt-12 block transition-all duration-[900ms] ${
+            phase === 'grow' || phase === 'unfold' || phase === 'open' ? 'scale-90 opacity-0' : 'opacity-100'
+          }`}
+          style={{ perspective: '1400px' }}
         >
-          <span className="relative block h-[152px] w-[236px]">
-            <span className="absolute inset-0 rounded-md bg-gradient-to-b from-[#F3E4C8] to-[#E2CCA2] shadow-[0_34px_70px_-32px_rgba(0,0,0,0.95)] ring-1 ring-[#C9A961]/45" />
+          {/* letter that comes out */}
+          <span
+            className={`absolute left-1/2 top-1/2 block h-[150px] w-[220px] -translate-x-1/2 rounded-[3px] bg-[#FBF3E2] shadow-[0_20px_40px_-18px_rgba(0,0,0,0.8)] transition-all duration-[1000ms] ${
+              phase === 'closed' || phase === 'flap'
+                ? 'translate-y-[6px] scale-[0.94] opacity-0'
+                : phase === 'slide'
+                ? '-translate-y-[118px] scale-100 opacity-100'
+                : 'translate-y-[-40vh] scale-[3.2] opacity-0'
+            }`}
+            style={{
+              transitionTimingFunction: 'cubic-bezier(0.22, 0.8, 0.24, 1)',
+              backgroundImage:
+                'repeating-linear-gradient(180deg, transparent 0 17px, rgba(120,100,70,0.22) 17px 18px)',
+            }}
+          />
+
+          {/* envelope */}
+          <span className="relative block h-[164px] w-[248px]">
+            <span className="absolute inset-0 rounded-[5px] bg-gradient-to-b from-[#F3E4C8] to-[#DFC79A] shadow-[0_34px_70px_-32px_rgba(0,0,0,0.95)] ring-1 ring-[#C9A961]/45" />
             <span
-              className="absolute inset-0 rounded-md opacity-70"
+              className="absolute inset-0 rounded-[5px] opacity-70"
               style={{
                 backgroundImage:
-                  'linear-gradient(135deg, transparent 49.5%, rgba(150,110,50,0.35) 50%, transparent 50.5%), linear-gradient(225deg, transparent 49.5%, rgba(150,110,50,0.35) 50%, transparent 50.5%)',
+                  'linear-gradient(135deg, transparent 49.5%, rgba(150,110,50,0.3) 50%, transparent 50.5%), linear-gradient(225deg, transparent 49.5%, rgba(150,110,50,0.3) 50%, transparent 50.5%)',
               }}
             />
+            {/* flap */}
             <span
-              className="absolute inset-x-0 top-0 h-[92px] origin-top rounded-t-md bg-gradient-to-b from-[#FBF1DC] to-[#E8D3AC] shadow-[0_10px_18px_-10px_rgba(90,60,20,0.65)] transition-transform duration-700 group-hover:[transform:rotateX(32deg)]"
-              style={{ clipPath: 'polygon(0 0, 100% 0, 50% 100%)' }}
+              className="absolute inset-x-0 top-0 h-[104px] origin-top rounded-t-[5px] bg-gradient-to-b from-[#FCF3DF] to-[#E6D0A6] shadow-[0_10px_18px_-10px_rgba(90,60,20,0.65)] transition-transform duration-[820ms]"
+              style={{
+                clipPath: 'polygon(0 0, 100% 0, 50% 100%)',
+                transform: phase === 'closed' ? 'rotateX(0deg)' : 'rotateX(-176deg)',
+                transitionTimingFunction: 'cubic-bezier(0.3, 0.9, 0.3, 1)',
+                zIndex: phase === 'closed' ? 3 : 1,
+                backfaceVisibility: 'hidden',
+              }}
             />
-            <span className="absolute left-1/2 top-[74px] grid h-10 w-10 -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#D2A54B] to-[#8F6618] shadow-[0_2px_6px_rgba(60,35,0,0.5)] ring-1 ring-[#F3D79A]/40">
-              <span className="font-serifEn text-[14px] text-[#3A2A10]">♥</span>
+            <span className="absolute left-1/2 top-[86px] z-[4] grid h-11 w-11 -translate-x-1/2 place-items-center rounded-full bg-gradient-to-b from-[#D2A54B] to-[#8F6618] shadow-[0_2px_6px_rgba(60,35,0,0.5)] ring-1 ring-[#F3D79A]/40">
+              <span className="font-serifEn text-[15px] text-[#3A2A10]">♥</span>
             </span>
           </span>
         </button>
 
-        <p className="relative mt-10 animate-pulse font-serifAr text-[13px] tracking-wide text-[#E0B04A]/70">اضغط لتفتح</p>
+        <p
+          className={`mt-10 font-kufi text-[13px] tracking-wide text-[#E0B04A]/70 transition-opacity duration-500 ${
+            phase === 'closed' ? 'animate-pulse opacity-100' : 'opacity-0'
+          }`}
+        >
+          اضغط لتفتح
+        </p>
       </div>
 
       {/* ── letter ───────────────────────────────── */}
-      <section className={`relative px-5 pb-10 pt-24 transition-opacity duration-1000 sm:pt-32 ${opened ? 'opacity-100' : 'opacity-0'}`}>
+      <section className={`relative px-5 pb-10 pt-24 transition-opacity duration-700 sm:pt-32 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-[560px]">
-          <div className="paper px-7 py-9 sm:px-11 sm:py-12">
-            <p className="caret font-serifAr text-[26px] text-[#3A2C1E]">{recipient}</p>
-            <div className="mt-6 space-y-[12px]">
+          <div className={`paper px-7 py-9 sm:px-11 sm:py-12 ${opened ? 'unfold-in' : ''}`}>
+            <p className="font-ruqaa text-[28px] leading-[1.5] text-[#3A2C1E]">{recipient}</p>
+            <div className="mt-5 space-y-[10px]">
               {lines.map((l, i) => (
                 <p
                   key={i}
-                  className="line-in font-serifAr text-[17px] leading-[44px] text-[#3B2F22]"
-                  style={{ animationDelay: `${opened ? 0.6 + i * 0.85 : 5}s` }}
+                  className="write-in font-quran text-[18px] leading-[44px] text-[#3B2F22]"
+                  style={{ animationDelay: `${opened ? 1.1 + i * 1.15 : 0}s`, animationFillMode: 'forwards' }}
                 >
                   {l}
                 </p>
               ))}
             </div>
             <p
-              className="line-in mt-8 text-left font-serifAr text-[22px] text-[#5A4326]"
-              style={{ animationDelay: `${opened ? 0.6 + lines.length * 0.85 : 8}s`, transform: 'rotate(-2.5deg)' }}
+              className="write-in mt-7 text-left font-ruqaa text-[26px] leading-[1.4] text-[#5A4326]"
+              style={{
+                animationDelay: `${opened ? 1.1 + lines.length * 1.15 : 0}s`,
+                transform: 'rotate(-3deg)',
+                animationFillMode: 'forwards',
+              }}
             >
               {buyer}
             </p>
@@ -169,21 +233,12 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
               ))}
             </div>
 
-            <div
-              ref={scroller}
-              className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-[18%] pb-6 sm:px-[32%]"
-            >
+            <div ref={scroller} className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto px-[18%] pb-6 sm:px-[32%]">
               {photos.map((p, i) => (
-                <figure
-                  key={p.url}
-                  className="polaroid shrink-0 snap-center"
-                  style={{ transform: `rotate(${i % 2 === 0 ? -2.4 : 2.1}deg)` }}
-                >
+                <figure key={p.url} className="polaroid shrink-0 snap-center" style={{ transform: `rotate(${i % 2 === 0 ? -2.4 : 2.1}deg)` }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={p.url} alt="" className="h-[320px] w-[250px] object-cover" loading={i < 2 ? 'eager' : 'lazy'} />
-                  <figcaption className="mt-3 text-center font-serifEn text-[13px] italic tracking-wide text-[#5A4A36]">
-                    {p.month}
-                  </figcaption>
+                  <figcaption className="mt-3 text-center font-playfair text-[14px] italic tracking-wide text-[#5A4A36]">{p.month}</figcaption>
                 </figure>
               ))}
             </div>
@@ -193,7 +248,7 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
                 <button type="button" onClick={() => go(-1)} className="grid h-10 w-10 place-items-center rounded-full border border-[#E0B04A]/30 text-[#E0B04A]/80 transition-colors hover:border-[#E0B04A]/70 hover:text-[#F0CD86]" aria-label="السابق">
                   ›
                 </button>
-                <span className="font-serifEn text-[12px] tracking-[0.3em] text-[#D8B978]/60">
+                <span className="font-marcellus text-[12px] tracking-[0.3em] text-[#D8B978]/60">
                   {index + 1} / {photos.length}
                 </span>
                 <button type="button" onClick={() => go(1)} className="grid h-10 w-10 place-items-center rounded-full border border-[#E0B04A]/30 text-[#E0B04A]/80 transition-colors hover:border-[#E0B04A]/70 hover:text-[#F0CD86]" aria-label="التالي">
@@ -209,13 +264,13 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
       <section className={`relative px-6 pb-24 pt-6 text-center transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-md">
           <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[#E0B04A]/40 to-transparent" />
-          <p className="font-serifAr text-[26px] leading-relaxed text-[#F6EBD6] sm:text-[30px]">يلا نكمل ٢٠٢٧ سوا؟</p>
+          <p className="font-kufi text-[26px] leading-relaxed text-[#F6EBD6] sm:text-[31px]">يلا نكمل ٢٠٢٧ سوا؟</p>
 
           <div className="relative mt-10 flex min-h-[120px] flex-wrap items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => setDodges(6)}
-              className="rounded-full border border-[#E0B04A]/35 px-7 py-3 font-serifAr text-[15px] text-[#EBCF9E]/80 transition-colors hover:border-[#E0B04A]/70"
+              className="rounded-full border border-[#E0B04A]/35 px-7 py-3 font-kufi text-[15px] text-[#EBCF9E]/80 transition-colors hover:border-[#E0B04A]/70"
             >
               آه، أكيد
             </button>
@@ -224,11 +279,8 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
               type="button"
               onMouseEnter={dodge}
               onClick={dodge}
-              style={{
-                transform: `translate(${offset.x}px, ${offset.y}px)`,
-                backgroundImage: 'linear-gradient(180deg,#F3D79A,#D8A63F)',
-              }}
-              className={`rounded-full px-9 py-3 font-serifAr text-[15px] font-semibold text-[#2A1A0E] shadow-[0_18px_40px_-16px_rgba(224,176,74,0.65)] transition-transform duration-500 ${
+              style={{ transform: `translate(${offset.x}px, ${offset.y}px)`, backgroundImage: 'linear-gradient(180deg,#F3D79A,#D8A63F)' }}
+              className={`rounded-full px-9 py-3 font-lalezar text-[17px] text-[#2A1A0E] shadow-[0_18px_40px_-16px_rgba(224,176,74,0.65)] transition-transform duration-500 ${
                 surrendered ? 'opacity-75' : ''
               }`}
             >
@@ -236,13 +288,9 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
             </button>
           </div>
 
-          {line && !surrendered && <p className="mt-3 font-serifAr text-[13.5px] text-[#E0B04A]/75">{line}</p>}
+          {line && !surrendered && <p className="mt-3 font-kufi text-[13.5px] text-[#E0B04A]/75">{line}</p>}
 
-          {surrendered && (
-            <p className="mt-4 font-serifAr text-[14px] leading-relaxed text-[#EBCF9E]/80">
-              خد كل الوقت اللي تحبه… أنا مستني 🤍
-            </p>
-          )}
+          {surrendered && <p className="mt-4 font-quran text-[15px] leading-relaxed text-[#EBCF9E]/80">خد كل الوقت اللي تحبه… أنا مستني 🤍</p>}
         </div>
       </section>
 
@@ -250,7 +298,7 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
       <section className={`relative px-6 pb-20 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-sm text-center">
           <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[#E0B04A]/30 to-transparent" />
-          <a href="/order" className="inline-block font-serifAr text-[13.5px] tracking-wide text-[#E0B04A]/70 underline-offset-8 transition-colors hover:text-[#F0CD86] hover:underline">
+          <a href="/order" className="inline-block font-lalezar text-[15px] tracking-wide text-[#E0B04A]/70 underline-offset-8 transition-colors hover:text-[#F0CD86] hover:underline">
             اعمل هدية زي دي
           </a>
         </div>
@@ -266,12 +314,16 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
           title={`${songTitle} — ${songArtist}`}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
-            {playing ? <><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></> : <path d="M8 5v14l11-7z" />}
+            {playing ? (
+              <>
+                <rect x="6" y="5" width="4" height="14" rx="1" />
+                <rect x="14" y="5" width="4" height="14" rx="1" />
+              </>
+            ) : (
+              <path d="M8 5v14l11-7z" />
+            )}
           </svg>
-          <span
-            className="pointer-events-none absolute inset-0 rounded-full"
-            style={{ boxShadow: `0 0 0 1.5px rgba(224,176,74,${0.15 + progress * 0.6})` }}
-          />
+          <span className="pointer-events-none absolute inset-0 rounded-full" style={{ boxShadow: `0 0 0 1.5px rgba(224,176,74,${0.15 + progress * 0.6})` }} />
         </button>
       )}
     </div>

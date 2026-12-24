@@ -38,11 +38,11 @@ function FlipCard({ value, label }: { value: number; label: string }) {
   return (
     <div className="flex flex-col items-center gap-3">
       <div className="flip-card grid h-[92px] w-[76px] place-items-center overflow-hidden rounded-2xl sm:h-[124px] sm:w-[104px]">
-        <span key={k} className="flip-num font-serifEn text-[42px] font-light leading-none text-[#F4E3C2] sm:text-[58px]">
+        <span key={k} className="flip-num font-playfair text-[42px] font-light leading-none text-[#F4E3C2] sm:text-[58px]">
           {String(shown).padStart(2, '0')}
         </span>
       </div>
-      <span className="font-serifAr text-[12px] tracking-wide text-[#D8B978]/70 sm:text-[13px]">{label}</span>
+      <span className="font-kufi text-[12px] tracking-wide text-[#D8B978]/70 sm:text-[13px]">{label}</span>
     </div>
   );
 }
@@ -83,9 +83,9 @@ export default function GiftLocked({
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E0B04A]/[0.06] blur-[100px]" />
 
       <div className={`relative w-full max-w-lg text-center transition-all duration-[1600ms] ${ready ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-        <p className="font-serifEn text-[12px] uppercase tracking-[0.42em] text-[#D8B978]/70">a gift for</p>
-        <h1 className="mt-3 font-serifAr text-[46px] leading-[1.25] text-[#F6EBD6] sm:text-[64px]">{recipient}</h1>
-        <p className="mt-3 font-serifAr text-[13.5px] text-[#E3C9A0]/60">من {buyer}</p>
+        <p className="font-marcellus text-[12px] uppercase tracking-[0.42em] text-[#D8B978]/70">a gift for</p>
+        <h1 className="mt-3 font-ruqaa text-[46px] leading-[1.35] text-[#F6EBD6] sm:text-[64px]">{recipient}</h1>
+        <p className="mt-3 font-kufi text-[13.5px] text-[#E3C9A0]/60">من {buyer}</p>
 
         <div className="mx-auto my-9 h-px w-24 bg-gradient-to-l from-transparent via-[#E0B04A]/50 to-transparent" />
 

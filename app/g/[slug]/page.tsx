@@ -1,42 +1,61 @@
 import { notFound } from 'next/navigation';
+import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { serviceClient } from '@/lib/supabase';
 
 import { songById } from '@/lib/brand';
 import { formatCairoDateTime, formatCairoDate, formatCairoTime } from '@/lib/cairo';
-import type { Order, OrderPhoto } from '@/lib/types';
+import { ORDER_COLS, type Order, type OrderPhoto } from '@/lib/types';
+import { giftCookieName, isUnlocked } from '@/lib/giftAuth';
 import GiftLocked from './GiftLocked';
+import GiftGate from './GiftGate';
 import GiftExperience from './GiftExperience';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 export const fetchCache = 'force-no-store';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadyti.vercel.app';
+const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
 
-async function loadGift(slug: string): Promise<{ order: Order; photos: string[]; audioUrl: string | null } | null> {
+type Loaded = {
+  order: Order & { gift_password?: string | null };
+  photos: string[];
+  audioUrl: string | null;
+};
+
+async function loadGift(slug: string): Promise<Loaded | null> {
   try {
-    const res = await fetch(`${SITE}/api/gift/${slug}`, { cache: 'no-store' });
-    if (!res.ok) return null;
-    const json = (await res.json()) as { order?: Order; photos?: string[]; audioUrl?: string | null };
-    if (!json.order) return null;
-    return { order: json.order, photos: json.photos ?? [], audioUrl: json.audioUrl ?? null };
+    const db = serviceClient();
+    const { data, error } = await db
+      .from('orders')
+      .select(`${ORDER_COLS}, gift_password`)
+      .eq('gift_slug', slug)
+      .maybeSingle();
+    if (error || !data) return null;
+    const order = data as unknown as Order & { gift_password?: string | null };
+
+    const { data: photoRows } = await db
+      .from('order_photos')
+      .select('storage_path, position')
+      .eq('order_id', order.id)
+      .order('position', { ascending: true });
+
+    const photos = ((photoRows ?? []) as OrderPhoto[]).map(
+      (p) => `${BASE}/storage/v1/object/public/gift-photos/${p.storage_path}`
+    );
+    const audioUrl = order.song_audio_path ? `${BASE}/storage/v1/object/public/songs/${order.song_audio_path}` : null;
+    return { order, photos, audioUrl };
   } catch {
     return null;
   }
 }
 
-async function getGift(slug: string) {
-  const data = await loadGift(slug);
-  return data?.order ?? null;
-}
-
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const order = await getGift(params.slug);
-  if (!order) return { title: 'هدية' };
+  const loaded = await loadGift(params.slug);
+  if (!loaded) return { title: 'هدية' };
   return {
-    title: `هدية لـ ${order.recipient_name}`,
-    description: `هدية من ${order.buyer_name} — تفتح ${formatCairoDateTime(order.open_at)}`,
+    title: `هدية لـ ${loaded.order.recipient_name}`,
+    description: 'هدية رقمية من رسالة وصور وأغنية.',
     robots: { index: false, follow: false },
   };
 }
@@ -44,7 +63,12 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function GiftPage({ params }: { params: { slug: string } }) {
   const loaded = await loadGift(params.slug);
   if (!loaded) notFound();
-  const { order } = loaded;
+  const { order, photos, audioUrl } = loaded;
+
+  const cookieValue = cookies().get(giftCookieName(params.slug))?.value;
+  if (!isUnlocked(params.slug, order.gift_password, cookieValue)) {
+    return <GiftGate slug={params.slug} />;
+  }
 
   const openAt = new Date(order.open_at).getTime();
   const locked = !order.gift_demo && Date.now() < openAt;
@@ -76,36 +100,20 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     );
   }
 
-  const photos = loaded.photos;
-
   const song = songById(order.song_id);
-  const audioUrl = loaded.audioUrl;
-
-  const monthFmt = new Intl.DateTimeFormat('ar-EG', { month: 'long' });
-  const openD = new Date(order.open_at);
-  const photosWithMonths = photos.map((url, i) => ({
-    url,
-    month: monthFmt.format(new Date(openD.getFullYear(), openD.getMonth() - (photos.length - 1 - i), 1)),
-  }));
-
-  // best-effort open log, never in the read path
-  const db = serviceClient();
-  void db
-    .from('orders')
-    .update({
-      gift_opened_at: order.gift_opened_at ?? new Date().toISOString(),
-      gift_open_count: (order as Order & { gift_open_count?: number }).gift_open_count ?? 1,
-    })
-    .eq('id', order.id)
-    .then(() => null, () => null);
 
   return (
     <GiftExperience
       recipient={order.recipient_name}
       buyer={order.buyer_name}
       message={order.message}
-      photos={photosWithMonths}
-      songTitle={song?.title ?? 'أغنية'}
+      photos={photos.map((url, i) => ({
+        url,
+        month: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][
+          i % 12
+        ],
+      }))}
+      songTitle={song?.title ?? ''}
       songArtist={song?.artist ?? ''}
       audioUrl={audioUrl}
     />

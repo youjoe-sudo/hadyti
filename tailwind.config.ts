@@ -14,6 +14,12 @@ const config: Config = {
         display: ['var(--font-alex)', 'var(--font-plex)', 'sans-serif'],
         serifAr: ['var(--font-amiri)', 'serif'],
         serifEn: ['var(--font-cormorant)', 'serif'],
+        ruqaa: ['var(--font-ruqaa)', 'serif'],
+        kufi: ['var(--font-kufi)', 'sans-serif'],
+        lalezar: ['var(--font-lalezar)', 'sans-serif'],
+        quran: ['var(--font-quran)', 'serif'],
+        playfair: ['var(--font-playfair)', 'serif'],
+        marcellus: ['var(--font-marcellus)', 'serif'],
       },
       borderRadius: { xl2: '1.5rem', xl3: '2rem' },
       boxShadow: {

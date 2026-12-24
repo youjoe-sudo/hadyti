@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server';
+import { cookies } from 'next/headers';
 import { serviceClient } from '@/lib/supabase';
 import { ORDER_COLS, type Order, type  OrderPhoto } from '@/lib/types';
+import { giftCookieName, isUnlocked } from '@/lib/giftAuth';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -8,10 +10,19 @@ export const fetchCache = 'force-no-store';
 
 export async function GET(_req: Request, { params }: { params: { slug: string } }) {
   const db = serviceClient();
-  const { data, error } = await db.from('orders').select(ORDER_COLS).eq('gift_slug', params.slug).maybeSingle();
+  const { data, error } = await db
+    .from('orders')
+    .select(`${ORDER_COLS}, gift_password`)
+    .eq('gift_slug', params.slug)
+    .maybeSingle();
   if (error || !data) return NextResponse.json({ error: 'not_found' }, { status: 404 });
 
-  const order = data as Order;
+  const row = data as unknown as Order & { gift_password?: string | null };
+  if (!isUnlocked(params.slug, row.gift_password, cookies().get(giftCookieName(params.slug))?.value)) {
+    return NextResponse.json({ error: 'locked' }, { status: 401 });
+  }
+
+  const order = row as Order;
   const { data: photoRows } = await db
     .from('order_photos')
     .select('storage_path, position')

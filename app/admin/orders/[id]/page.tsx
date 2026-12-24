@@ -253,6 +253,19 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                 </select>
               </div>
               <div>
+                <label className="field-label">كلمة سر الهدية (اختياري)</label>
+                <input
+                  name="gift_password"
+                  defaultValue={(order as unknown as { gift_password?: string | null }).gift_password ?? ''}
+                  dir="ltr"
+                  placeholder="سيبها فاضية = بدون قفل"
+                  className="field !py-2.5 text-[13px]"
+                />
+                <p className="mt-1.5 text-[11px] leading-relaxed text-cream/35">
+                  لو حطيت كلمة سر، الصفحة بتطلبها قبل أي حاجة. ابعتِها للعميل مع اللينك عشان يبعتها لصاحب الهدية.
+                </p>
+              </div>
+              <div>
                 <label className="field-label">ملاحظات داخلية</label>
                 <textarea name="admin_notes" defaultValue={order.admin_notes ?? ''} className="field min-h-[70px] resize-none !py-2.5 text-[13px]" />
               </div>

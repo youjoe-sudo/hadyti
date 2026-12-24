@@ -111,6 +111,7 @@ export async function updateOrder(formData: FormData) {
   const packageId = String(formData.get('package_id') ?? '').trim();
   const openAtRaw = String(formData.get('open_at') ?? '').trim();
   const notes = String(formData.get('admin_notes') ?? '').trim();
+  const giftPassword = String(formData.get('gift_password') ?? '').trim();
 
   const pkg = packageById(packageId);
   const openAt = cairoWallTimeToUtc(openAtRaw);
@@ -129,6 +130,7 @@ export async function updateOrder(formData: FormData) {
       amount: pkg.price,
       open_at: openAt.toISOString(),
       admin_notes: notes || null,
+      gift_password: giftPassword || null,
       updated_at: new Date().toISOString(),
     })
     .eq('id', id);
