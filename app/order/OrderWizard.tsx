@@ -153,7 +153,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
         <div className="container-x py-4">
           <div className="mb-3 flex items-center justify-between text-[12.5px]">
             <span className="text-cream/50">
-              خطوة <span className="num text-cream">{['١', '٢', '٣', '٤', '٥', '٦', '٧'][step]}</span> من ٦
+              خطوة <span className="num text-cream">{['١', '٢', '٣', '٤', '٥', '٦', '٧'][step]}</span> من ٧
             </span>
             <span className="font-medium text-gold-light">{STEPS[step].label}</span>
           </div>
