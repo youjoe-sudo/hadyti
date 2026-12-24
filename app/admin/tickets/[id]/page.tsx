@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 import { formatShortDateTime } from '@/lib/cairo';
+import TicketThread, { type ThreadMessage } from '@/components/TicketThread';
 import { replyTicket, setTicketStatus } from '../../actions';
 
 export const dynamic = 'force-dynamic';
@@ -47,22 +48,15 @@ export default async function AdminTicketPage({ params }: { params: { id: string
       <div className="container-x max-w-2xl pt-8">
         <p className="text-[12.5px] text-cream/40" dir="ltr">{ticket.phone}</p>
 
-        <div className="mt-5 space-y-3">
-          {(messages ?? []).map((m) => (
-            <div key={m.id} className={`flex ${m.author === 'admin' ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-[85%] rounded-2xl px-4 py-3 text-[13.5px] leading-[1.9] ${m.author === 'admin' ? 'bg-gold/[0.14] text-cream' : 'border border-white/10 bg-navy-soft/60 text-cream/85'}`}>
-                <p className="whitespace-pre-wrap">{m.body}</p>
-                <p className="mt-1.5 text-[10.5px] text-cream/30">{m.author === 'admin' ? 'انت' : 'العميل'} · {formatShortDateTime(m.created_at)}</p>
-              </div>
-            </div>
-          ))}
+        <div className="mt-5">
+          <TicketThread
+            endpoint={`/api/admin/tickets/${ticket.id}/messages`}
+            viewer="admin"
+            initial={(messages ?? []) as ThreadMessage[]}
+            open={ticket.status === 'open'}
+            placeholder="ردك..."
+          />
         </div>
-
-        <form action={replyTicket} className="mt-6">
-          <input type="hidden" name="ticket_id" value={ticket.id} />
-          <textarea name="body" required placeholder="ردك..." className="field min-h-[110px] resize-none text-[14px]" />
-          <button className="btn-gold mt-3 w-full">ابعت الرد</button>
-        </form>
       </div>
     </div>
   );
