@@ -101,7 +101,7 @@ export default function SongUpload({ orderId }: { orderId: string }) {
             <span className="text-cream/50">
               {phase === 'uploading' ? `بيرفع ${fileName}` : phase === 'saving' ? 'بيحفظ الملف…' : phase === 'done' ? 'اتحفظ ✓' : 'مشكلة'}
             </span>
-            <span dir="ltr" className="num text-cream/60">{phase === 'uploading' ? `${pct}%` : phase === 'done' ? '١٠٠%' : ''}</span>
+            <span dir="ltr" className="ltrnum num text-cream/60">{phase === 'uploading' ? `${pct}%` : phase === 'done' ? '١٠٠%' : ''}</span>
           </div>
           <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
             <div

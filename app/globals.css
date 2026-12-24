@@ -58,6 +58,7 @@ body {
   }
   .field-error { @apply border-[#8C2F39]/80; }
 
+  .ltrnum { direction: ltr; unicode-bidi: isolate; display: inline-block; }
   .num { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', var(--font-inter), var(--font-plex), sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 
   .gold-text {

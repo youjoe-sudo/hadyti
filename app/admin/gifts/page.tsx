@@ -45,7 +45,7 @@ export default async function GiftsPage() {
                 <option value="">اختار هدية</option>
                 {rows.map((r) => (
                   <option key={r.id} value={r.gift_slug}>
-                    {r.recipient_name} — {r.code}
+                    {r.recipient_name} — <span dir="ltr" className="ltrnum num">{r.code}</span>
                   </option>
                 ))}
               </select>

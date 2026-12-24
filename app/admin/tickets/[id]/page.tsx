@@ -34,7 +34,7 @@ export default async function AdminTicketPage({ params }: { params: { id: string
         <div className="container-x flex h-[68px] items-center justify-between">
           <Link href="/admin/tickets" className="text-[13px] text-cream/50 hover:text-cream">← التذاكر</Link>
           <div className="flex items-center gap-3 text-[12.5px]">
-            <Link href={`/admin/orders?q=${ticket.code}`} className="num text-gold-light">{ticket.code}</Link>
+            <Link href={`/admin/orders?q=${ticket.code}`} dir="ltr" className="ltrnum num text-gold-light">{ticket.code}</Link>
             <form action={setTicketStatus}>
               <input type="hidden" name="ticket_id" value={ticket.id} />
               <input type="hidden" name="status" value={ticket.status === 'open' ? 'closed' : 'open'} />

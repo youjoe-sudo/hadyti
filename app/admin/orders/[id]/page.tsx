@@ -46,7 +46,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
       <div className="border-b border-white/[0.06] bg-navy-deep/60">
         <div className="container-x flex h-[68px] items-center justify-between">
           <Link href="/admin" className="text-[13px] text-cream/50 hover:text-cream">← كل الطلبات</Link>
-          <span className="num text-[13px] text-gold-light">{order.code}</span>
+          <span dir="ltr" className="ltrnum num text-[13px] text-gold-light">{order.code}</span>
         </div>
       </div>
 
