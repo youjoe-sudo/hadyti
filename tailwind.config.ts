@@ -10,10 +10,10 @@ const config: Config = {
         gold: { DEFAULT: '#E0B04A', light: '#F0CD86', deep: '#B98A2C' },
       },
       fontFamily: {
-        sans: ['var(--font-plex)', 'system-ui', 'sans-serif'],
-        display: ['var(--font-alex)', 'var(--font-plex)', 'sans-serif'],
+        sans: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'var(--font-inter)', 'var(--font-plex)', 'system-ui', 'sans-serif'],
+        display: ['-apple-system', 'BlinkMacSystemFont', 'SF Pro Display', 'var(--font-inter)', 'var(--font-alex)', 'var(--font-plex)', 'sans-serif'],
         serifAr: ['var(--font-amiri)', 'serif'],
-        serifEn: ['var(--font-cormorant)', 'serif'],
+        serifEn: ['-apple-system', 'BlinkMacSystemFont', 'var(--font-cormorant)', 'serif'],
         ruqaa: ['var(--font-ruqaa)', 'serif'],
         kufi: ['var(--font-kufi)', 'sans-serif'],
         lalezar: ['var(--font-lalezar)', 'sans-serif'],

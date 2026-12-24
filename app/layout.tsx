@@ -10,6 +10,7 @@ import {
   Amiri_Quran,
   Playfair_Display,
   Marcellus,
+  Inter,
 } from 'next/font/google';
 import './globals.css';
 
@@ -85,6 +86,13 @@ const marcellus = Marcellus({
   display: 'swap',
 });
 
+const inter = Inter({
+  subsets: ['latin'],
+  weight: ['300', '400', '500', '600', '700'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://hadyti.vercel.app';
 
 export const metadata: Metadata = {
@@ -116,7 +124,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${plex.variable} ${alex.variable} ${amiri.variable} ${cormorant.variable} ${ruqaa.variable} ${kufi.variable} ${lalezar.variable} ${quran.variable} ${playfair.variable} ${marcellus.variable}`}>
+    <html lang="ar" dir="rtl" className={`${plex.variable} ${alex.variable} ${amiri.variable} ${cormorant.variable} ${ruqaa.variable} ${kufi.variable} ${lalezar.variable} ${quran.variable} ${playfair.variable} ${marcellus.variable} ${inter.variable}`}>
       <body className="min-h-screen bg-navy font-sans antialiased">{children}</body>
     </html>
   );

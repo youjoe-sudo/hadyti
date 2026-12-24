@@ -5,6 +5,7 @@ import { STATUS_FLOW, packageById, type OrderStatus } from '@/lib/brand';
 import { formatCairoDateTime } from '@/lib/cairo';
 import { egp } from '@/lib/format';
 import { ORDER_COLS, type Order } from '@/lib/types';
+import Heart from '@/components/Heart';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'حالة الطلب' };
@@ -74,7 +75,7 @@ export default async function TrackOrderPage({ params }: { params: { code: strin
                           {order.status === 'paid' && 'استلمنا الدفع، وبنبدأ نجهز الهدية.'}
                           {order.status === 'building' && 'بنشتغل على الهدية دلوقتي.'}
                           {order.status === 'ready' && 'الهدية جاهزة وهنبعتهالك على واتساب.'}
-                          {order.status === 'delivered' && 'اتسلمت — نتمنى تعجبكم 🤍'}
+                          {order.status === 'delivered' && 'اتسلمت — نتمنى تعجبكم <Heart />'}
                         </p>
                       )}
                     </div>

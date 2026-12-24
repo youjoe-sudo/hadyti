@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { BRAND } from '@/lib/brand';
+import Heart from '@/components/Heart';
 
 export default function Footer() {
   return (
@@ -35,7 +36,7 @@ export default function Footer() {
 
       <div className="container-x flex flex-col items-center justify-between gap-3 border-t border-white/[0.06] py-6 text-[12px] text-cream/35 sm:flex-row">
         <span>© {new Date().getFullYear()} هديتي — كل الحقوق محفوظة.</span>
-        <span>اتعملت في مصر 🤍</span>
+        <span>اتعملت في مصر <Heart /></span>
       </div>
     </footer>
   );

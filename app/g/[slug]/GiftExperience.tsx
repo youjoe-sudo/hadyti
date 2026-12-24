@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import Heart from '@/components/Heart';
 
 type Photo = { url: string; month: string };
 
@@ -283,13 +284,13 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
                 surrendered ? 'opacity-75' : ''
               }`}
             >
-              {surrendered ? 'خلاص… مفيش فايدة 🤍' : 'هفكر'}
+              {surrendered ? <>خلاص… مفيش فايدة <Heart /></> : 'هفكر'}
             </button>
           </div>
 
           {line && !surrendered && <p className="mt-3 font-kufi text-[13.5px] text-[#E0B04A]/75">{line}</p>}
 
-          {surrendered && <p className="mt-4 font-quran text-[15px] leading-relaxed text-[#EBCF9E]/80">خد كل الوقت اللي تحبه… أنا مستني 🤍</p>}
+          {surrendered && <p className="mt-4 font-quran text-[15px] leading-relaxed text-[#EBCF9E]/80">خد كل الوقت اللي تحبه… أنا مستني <Heart /></p>}
         </div>
       </section>
 

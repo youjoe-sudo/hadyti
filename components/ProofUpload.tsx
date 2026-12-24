@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { compressImage } from '@/lib/compress';
 import { uploadProof } from '@/app/order/actions';
+import Heart from '@/components/Heart';
 
 export default function ProofUpload({ code, hasProof }: { code: string; hasProof: boolean }) {
   const router = useRouter();
@@ -45,7 +46,7 @@ export default function ProofUpload({ code, hasProof }: { code: string; hasProof
   if (hasProof || state === 'done') {
     return (
       <div className="rounded-2xl border border-[#2E7D5B]/40 bg-[#2E7D5B]/10 p-5 text-center">
-        <p className="text-[14px] font-semibold text-[#9BE0BE]">وصلتنا صورة التحويل 🤍</p>
+        <p className="text-[14px] font-semibold text-[#9BE0BE]">وصلتنا صورة التحويل <Heart /></p>
         <p className="mt-1.5 text-[12.5px] leading-relaxed text-cream/45">
           بنراجع التحويل ونجهز الهدية. هتلاقي حالة الطلب بتتحدث في صفحة التتبّع.
         </p>
