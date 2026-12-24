@@ -200,7 +200,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
         </button>
 
         <p
-          className={`mt-10 font-kufi text-[13px] tracking-wide text-[#E0B04A]/70 transition-opacity duration-500 ${
+          className={`mt-10 font-kufi text-[13px] tracking-wide text-[var(--g-accent)]/70 transition-opacity duration-500 ${
             phase === 'closed' ? 'animate-pulse opacity-100' : 'opacity-0'
           }`}
         >
@@ -261,13 +261,13 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
 
             {photos.length > 1 && (
               <div className="mt-2 flex items-center justify-center gap-6">
-                <button type="button" onClick={() => go(-1)} className="grid h-10 w-10 place-items-center rounded-full border border-[#E0B04A]/30 text-[#E0B04A]/80 transition-colors hover:border-[#E0B04A]/70 hover:text-[#F0CD86]" aria-label="السابق">
+                <button type="button" onClick={() => go(-1)} className="grid h-10 w-10 place-items-center rounded-full border border-[var(--g-accent)]/30 text-[var(--g-accent)]/80 transition-colors hover:border-[var(--g-accent)]/70 hover:text-[var(--g-accent-soft)]" aria-label="السابق">
                   ›
                 </button>
                 <span className="font-marcellus text-[12px] tracking-[0.3em] text-[#D8B978]/60">
                   {index + 1} / {photos.length}
                 </span>
-                <button type="button" onClick={() => go(1)} className="grid h-10 w-10 place-items-center rounded-full border border-[#E0B04A]/30 text-[#E0B04A]/80 transition-colors hover:border-[#E0B04A]/70 hover:text-[#F0CD86]" aria-label="التالي">
+                <button type="button" onClick={() => go(1)} className="grid h-10 w-10 place-items-center rounded-full border border-[var(--g-accent)]/30 text-[var(--g-accent)]/80 transition-colors hover:border-[var(--g-accent)]/70 hover:text-[var(--g-accent-soft)]" aria-label="التالي">
                   ‹
                 </button>
               </div>
@@ -286,7 +286,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
             <button
               type="button"
               onClick={() => setDodges(6)}
-              className="rounded-full border border-[#E0B04A]/35 px-7 py-3 font-kufi text-[15px] text-[#EBCF9E]/80 transition-colors hover:border-[#E0B04A]/70"
+              className="rounded-full border border-[var(--g-accent)]/35 px-7 py-3 font-kufi text-[15px] text-[var(--g-accent-soft)]/80 transition-colors hover:border-[var(--g-accent)]/70"
             >
               آه، أكيد
             </button>
@@ -304,16 +304,16 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
             </button>
           </div>
 
-          {line && !surrendered && <p className="mt-3 font-kufi text-[13.5px] text-[#E0B04A]/75">{line}</p>}
+          {line && !surrendered && <p className="mt-3 font-kufi text-[13.5px] text-[var(--g-accent)]/75">{line}</p>}
 
-          {surrendered && <p className="mt-4 font-quran text-[15px] leading-relaxed text-[#EBCF9E]/80">خد كل الوقت اللي تحبه… أنا مستني <Heart /></p>}
+          {surrendered && <p className="mt-4 font-quran text-[15px] leading-relaxed text-[var(--g-accent-soft)]/80">خد كل الوقت اللي تحبه… أنا مستني <Heart /></p>}
         </div>
       </section>
 
       {/* ── end ──────────────────────────────────── */}
       <section className={`relative px-6 pb-20 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-sm text-center">
-          <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[#E0B04A]/30 to-transparent" />
+          <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[var(--g-accent)]/30 to-transparent" />
           <a href="/order" className="inline-block font-lalezar text-[15px] tracking-wide text-[var(--g-accent)] opacity-80 underline-offset-8 transition-opacity hover:opacity-100 hover:underline">
             اعمل هدية زي دي
           </a>
@@ -326,7 +326,7 @@ export default function GiftExperience({ theme, fontCls, recipient, buyer, messa
           type="button"
           onClick={toggleAudio}
           aria-label={playing ? 'وقّف الموسيقى' : 'شغّل الموسيقى'}
-          className="fixed bottom-5 left-5 z-30 grid h-11 w-11 place-items-center rounded-full border border-[#E0B04A]/35 bg-[#1A0A0F]/80 text-[#E0B04A] backdrop-blur transition-colors hover:border-[#E0B04A]/70"
+          className="fixed bottom-5 left-5 z-30 grid h-11 w-11 place-items-center rounded-full border border-[var(--g-accent)]/35 bg-[#1A0A0F]/80 text-[var(--g-accent)] backdrop-blur transition-colors hover:border-[var(--g-accent)]/70"
           title={`${songTitle} — ${songArtist}`}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
