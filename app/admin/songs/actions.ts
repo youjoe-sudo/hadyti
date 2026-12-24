@@ -2,6 +2,7 @@
 
 import { randomUUID } from 'crypto';
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 
@@ -19,6 +20,14 @@ const EXT_BY_TYPE: Record<string, string> = {
   'audio/webm': 'webm',
   'audio/opus': 'opus',
 };
+
+function asFile(v: FormDataEntryValue | null): File | null {
+  if (!v || typeof v === 'string') return null;
+  const f = v as File;
+  if (typeof f.size !== 'number' || f.size <= 0) return null;
+  if (typeof (f as unknown as Blob).arrayBuffer !== 'function') return null;
+  return f;
+}
 
 function extOf(file: File) {
   const byType = EXT_BY_TYPE[file.type];
@@ -57,16 +66,16 @@ export async function addLibrarySong(formData: FormData) {
   const title = String(formData.get('title') ?? '').trim().slice(0, 60);
   const artist = String(formData.get('artist') ?? '').trim().slice(0, 60);
   const sortRaw = Number(formData.get('sort') ?? 0);
-  const file = formData.get('audio');
+  const file = asFile(formData.get('audio'));
 
-  if (title.length < 2) return;
-  if (!(file instanceof File) || file.size === 0) return;
-  if (file.size > MAX_BYTES) return;
+  if (title.length < 2) redirect('/admin/songs?err=title');
+  if (!file) redirect('/admin/songs?err=nofile');
+  if (file.size > MAX_BYTES) redirect('/admin/songs?err=size');
 
   const db = serviceClient();
   const id = slugFor(title);
   const path = await uploadAudio(file, id);
-  if (!path) return;
+  if (!path) redirect('/admin/songs?err=upload');
 
   const { data: maxRow } = await db
     .from('songs')
@@ -84,10 +93,14 @@ export async function addLibrarySong(formData: FormData) {
     active: true,
     sort: Number.isFinite(sortRaw) && sortRaw > 0 ? sortRaw : nextSort,
   });
-  if (error) console.error('library insert', error);
+  if (error) {
+    console.error('library insert', error);
+    redirect('/admin/songs?err=db');
+  }
 
   revalidatePath('/admin/songs');
   revalidatePath('/order');
+  redirect('/admin/songs?ok=1');
 }
 
 export async function updateLibrarySong(formData: FormData) {
@@ -99,7 +112,7 @@ export async function updateLibrarySong(formData: FormData) {
   const artist = String(formData.get('artist') ?? '').trim().slice(0, 60);
   const sortRaw = Number(formData.get('sort') ?? 0);
   const active = String(formData.get('active') ?? '') === 'on';
-  const file = formData.get('audio');
+  const file = asFile(formData.get('audio'));
 
   const db = serviceClient();
   const patch: Record<string, unknown> = {};
@@ -108,7 +121,7 @@ export async function updateLibrarySong(formData: FormData) {
   if (Number.isFinite(sortRaw)) patch.sort = sortRaw;
   patch.active = active;
 
-  if (file instanceof File && file.size > 0 && file.size <= MAX_BYTES) {
+  if (file && file.size <= MAX_BYTES) {
     const { data: current } = await db.from('songs').select('audio_path').eq('id', id).maybeSingle();
     const previous = (current as { audio_path?: string | null } | null)?.audio_path ?? null;
     const path = await uploadAudio(file, id);
@@ -126,6 +139,7 @@ export async function updateLibrarySong(formData: FormData) {
 
   revalidatePath('/admin/songs');
   revalidatePath('/order');
+  redirect('/admin/songs?ok=1');
 }
 
 export async function toggleLibrarySong(formData: FormData) {

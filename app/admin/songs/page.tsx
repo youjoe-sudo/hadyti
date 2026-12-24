@@ -11,7 +11,15 @@ export const metadata = { title: 'مكتبة الأغاني', robots: { index: f
 
 const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
 
-export default async function SongsPage({ searchParams }: { searchParams?: { err?: string } }) {
+const MESSAGES: Record<string, string> = {
+  title: 'اكتب اسم الأغنية الأول (حرفين على الأقل).',
+  nofile: 'اختار ملف الصوت قبل ما تضيف.',
+  size: 'الملف أكبر من ٢٠ ميجا — اضغط الأغنية بجودة أقل وارفعها تاني.',
+  upload: 'الملف موصلش للتخزين. جرّب تاني.',
+  db: 'الملف اترفع بس ماعرفناش نحفظ الأغنية. جرّب تاني.',
+};
+
+export default async function SongsPage({ searchParams }: { searchParams?: { err?: string; ok?: string } }) {
   await requireAdmin();
   const songs = await listAllSongs();
   const db = serviceClient();
@@ -39,9 +47,14 @@ export default async function SongsPage({ searchParams }: { searchParams?: { err
           الأغاني اللي بتظهر للعميل في خطوة «اختار الأغنية». ارفع ملف، اكتب الاسم، وهيظهر في القايمة على طول.
         </p>
 
-        {searchParams?.err === 'size' && (
+        {searchParams?.err && (
           <div className="mt-5 rounded-xl border border-[#8C2F39]/50 bg-[#8C2F39]/10 px-4 py-3 text-[12.5px] text-[#E6A3A9]">
-            الملف أكبر من ٢٠ ميجا — اضغط الأغنية بجودة أقل وارفعها تاني.
+            {MESSAGES[searchParams.err] ?? 'حصلت مشكلة. جرّب تاني.'}
+          </div>
+        )}
+        {searchParams?.ok && (
+          <div className="mt-5 rounded-xl border border-[#2E7D5B]/50 bg-[#2E7D5B]/10 px-4 py-3 text-[12.5px] text-[#9BE0BE]">
+            تم. التعديل ظاهر في القايمة على طول.
           </div>
         )}
 
