@@ -7,6 +7,7 @@ import { songById } from '@/lib/brand';
 import { formatCairoDateTime, formatCairoDate, formatCairoTime } from '@/lib/cairo';
 import { ORDER_COLS, type Order, type OrderPhoto } from '@/lib/types';
 import { giftCookieName, isUnlocked } from '@/lib/giftAuth';
+import { themeById, fontById } from '@/lib/giftLook';
 import GiftLocked from './GiftLocked';
 import GiftGate from './GiftGate';
 import GiftExperience from './GiftExperience';
@@ -18,8 +19,8 @@ export const fetchCache = 'force-no-store';
 const BASE = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
 
 type Loaded = {
-  order: Order & { gift_password?: string | null };
-  photos: string[];
+  order: Order & { gift_password?: string | null; gift_font?: string | null; gift_theme?: string | null };
+  photos: { url: string; caption: string | null }[];
   audioUrl: string | null;
 };
 
@@ -36,15 +37,16 @@ async function loadGift(slug: string): Promise<Loaded | null> {
 
     const { data: photoRows } = await db
       .from('order_photos')
-      .select('storage_path, position')
+      .select('storage_path, position, caption')
       .eq('order_id', order.id)
       .order('position', { ascending: true });
 
-    const photos = ((photoRows ?? []) as OrderPhoto[]).map(
-      (p) => `${BASE}/storage/v1/object/public/gift-photos/${p.storage_path}`
-    );
+    const photoList = ((photoRows ?? []) as (OrderPhoto & { caption?: string | null })[]).map((p) => ({
+      url: `${BASE}/storage/v1/object/public/gift-photos/${p.storage_path}`,
+      caption: p.caption ?? null,
+    }));
     const audioUrl = order.song_audio_path ? `${BASE}/storage/v1/object/public/songs/${order.song_audio_path}` : null;
-    return { order, photos, audioUrl };
+    return { order, photos: photoList, audioUrl };
   } catch {
     return null;
   }
@@ -107,11 +109,13 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       recipient={order.recipient_name}
       buyer={order.buyer_name}
       message={order.message}
-      photos={photos.map((url, i) => ({
-        url,
-        month: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][
-          i % 12
-        ],
+      theme={themeById(order.gift_theme)}
+      fontCls={fontById(order.gift_font).cls}
+      photos={photos.map((p, i) => ({
+        url: p.url,
+        month:
+          p.caption ??
+          ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'][i % 12],
       }))}
       songTitle={song?.title ?? ''}
       songArtist={song?.artist ?? ''}

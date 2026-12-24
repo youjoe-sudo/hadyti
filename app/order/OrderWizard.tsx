@@ -4,17 +4,19 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PACKAGES, SONGS, packageById, type PackageId } from '@/lib/brand';
+import { THEMES, GIFT_FONTS } from '@/lib/giftLook';
 import { compressImage } from '@/lib/compress';
 import { egp, isValidEgyptPhone } from '@/lib/format';
 import { submitOrder } from './actions';
 
-type PhotoItem = { file: File; url: string; name: string };
+type PhotoItem = { file: File; url: string; name: string; caption?: string };
 
 const STEPS = [
   { key: 'who', label: 'لمين؟' },
   { key: 'message', label: 'الرسالة' },
   { key: 'photos', label: 'الصور' },
   { key: 'song', label: 'الأغنية' },
+  { key: 'look', label: 'الشكل' },
   { key: 'when', label: 'الوقت' },
   { key: 'review', label: 'مراجعة' },
 ] as const;
@@ -42,6 +44,8 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
   const [buyer, setBuyer] = useState('');
   const [phone, setPhone] = useState('');
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  const [giftFont, setGiftFont] = useState<string>(GIFT_FONTS[0].id);
+  const [giftTheme, setGiftTheme] = useState<string>(THEMES[0].id);
   const [busyPhotos, setBusyPhotos] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
 
@@ -80,7 +84,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
     if (target > 1 && message.trim().length < 3) return 'اكتب رسالتك — ولو سطر واحد.';
     if (target > 1 && message.length > 700) return 'الرسالة طويلة — خليها أقل من ٧٠٠ حرف.';
     if (target > 3 && !songId) return 'اختار أغنية من القايمة.';
-    if (target > 4) {
+    if (target > 5) {
       if (!openAt) return 'اختار يوم وساعة فتح الهدية.';
       if (new Date(openAt).getTime() < Date.now() - 1000 * 60 * 60 * 24 * 400) return 'اختار وقت صح.';
       if (buyer.trim().length < 2) return 'اكتب اسمك.';
@@ -107,7 +111,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
   }
 
   async function handleSubmit() {
-    const err = validate(5);
+    const err = validate(STEPS.length);
     if (err) {
       setError(err);
       return;
@@ -122,6 +126,9 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
     fd.set('song_id', songId);
     fd.set('package_id', pkg);
     fd.set('open_at', openAt);
+    fd.set('gift_font', giftFont);
+    fd.set('gift_theme', giftTheme);
+    fd.set('captions', JSON.stringify(photos.map((p) => p.caption ?? '')));
     photos.forEach((p, i) => fd.append('photos', p.file, `${i + 1}.jpg`));
     try {
       const res = await submitOrder(fd);
@@ -146,7 +153,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
         <div className="container-x py-4">
           <div className="mb-3 flex items-center justify-between text-[12.5px]">
             <span className="text-cream/50">
-              خطوة <span className="num text-cream">{['١', '٢', '٣', '٤', '٥', '٦'][step]}</span> من ٦
+              خطوة <span className="num text-cream">{['١', '٢', '٣', '٤', '٥', '٦', '٧'][step]}</span> من ٦
             </span>
             <span className="font-medium text-gold-light">{STEPS[step].label}</span>
           </div>
@@ -265,7 +272,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
                   <button
                     type="button"
                     onClick={() => removePhoto(i)}
-                    className="absolute left-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-navy/85 text-cream/80 backdrop-blur"
+                    className="absolute left-1.5 top-1.5 z-10 grid h-6 w-6 place-items-center rounded-full bg-navy/85 text-cream/80 backdrop-blur"
                     aria-label="امسح الصورة"
                   >
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
@@ -291,6 +298,24 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
                 </button>
               )}
             </div>
+
+            {photos.length > 0 && (
+              <div className="mt-6 space-y-2">
+                <p className="field-label">تعليق تحت كل صورة (اختياري)</p>
+                {photos.map((p, i) => (
+                  <input
+                    key={p.url}
+                    value={p.caption ?? ''}
+                    maxLength={40}
+                    placeholder={`تعليق الصورة ${i + 1} — مثلاً: أول مرة نشوف البحر`}
+                    onChange={(e) =>
+                      setPhotos((prev) => prev.map((x, j) => (j === i ? { ...x, caption: e.target.value } : x)))
+                    }
+                    className="field !py-2.5 text-[12.5px]"
+                  />
+                ))}
+              </div>
+            )}
 
             <p className="mt-5 text-[12px] leading-relaxed text-cream/30">
               الصور بتترفع في مكان خاص، ومش بتظهر لحد غير اللي معاه لينك الهدية بعد ما تفتح.
@@ -329,8 +354,99 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
           </div>
         )}
 
-        {/* STEP 4 */}
+
+        {/* STEP 4 — LOOK */}
         {step === 4 && (
+          <div>
+            <h1 className="font-display text-[26px] font-semibold text-cream">شكل الهدية</h1>
+            <p className="mt-2 text-[13.5px] text-cream/45">اختار الخط والألوان — وده شكلها هيظهر كده بالظبط.</p>
+
+            <div className="mt-6 grid gap-5 sm:grid-cols-[1fr_260px]">
+              <div>
+                <p className="field-label">الخط</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {GIFT_FONTS.map((f) => (
+                    <button
+                      key={f.id}
+                      type="button"
+                      onClick={() => setGiftFont(f.id)}
+                      className={`rounded-xl border px-3 py-2.5 text-right transition-colors ${
+                        giftFont === f.id ? 'border-gold bg-gold/10' : 'border-white/10 hover:border-white/25'
+                      }`}
+                    >
+                      <span className={`${f.cls} block text-[19px] text-cream`}>{f.name}</span>
+                      <span className="mt-0.5 block text-[10.5px] text-cream/35">{f.note}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <p className="field-label mt-5">الألوان</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {THEMES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => setGiftTheme(t.id)}
+                      className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-colors ${
+                        giftTheme === t.id ? 'border-gold bg-gold/10' : 'border-white/10 hover:border-white/25'
+                      }`}
+                    >
+                      <span
+                        className="h-7 w-7 shrink-0 rounded-full ring-1 ring-white/20"
+                        style={{ background: `linear-gradient(150deg, ${t.top}, ${t.mid} 60%, ${t.deep})` }}
+                      />
+                      <span className="text-[12.5px] text-cream/80">{t.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* live preview */}
+              <div>
+                <p className="field-label">معاينة</p>
+                {(() => {
+                  const t = THEMES.find((x) => x.id === giftTheme) ?? THEMES[0];
+                  const f = GIFT_FONTS.find((x) => x.id === giftFont) ?? GIFT_FONTS[0];
+                  return (
+                    <div
+                      className="overflow-hidden rounded-2xl border border-white/10 p-4"
+                      style={{ background: `radial-gradient(120% 80% at 50% 0%, ${t.top} 0%, ${t.mid} 55%, ${t.deep} 100%)` }}
+                    >
+                      <p className="text-center font-marcellus text-[8.5px] uppercase tracking-[0.4em]" style={{ color: t.accentSoft, opacity: 0.7 }}>
+                        a gift for
+                      </p>
+                      <p className={`mt-2 text-center text-[30px] leading-tight ${f.cls}`} style={{ color: t.text }}>
+                        {recipient.trim() || 'سارة'}
+                      </p>
+                      <div className="mt-3 rounded-[3px] px-3 py-3" style={{ backgroundColor: t.paper }}>
+                        <p className={`text-[13px] leading-[1.9] ${f.cls}`} style={{ color: t.paperText }}>
+                          {(message.trim() || 'كل سنة وانتِ أقرب حاجة لقلبي.').slice(0, 90)}
+                        </p>
+                      </div>
+                      {photos[0] && (
+                        <div className="mt-3 rotate-[-2deg] bg-white p-1.5 pb-5 shadow-lg">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src={photos[0].url} alt="" className="h-[92px] w-full object-cover" />
+                          <p className="mt-1 text-center text-[9.5px]" style={{ color: '#5A4A36' }}>
+                            {photos[0].caption || 'تعليق الصورة'}
+                          </p>
+                        </div>
+                      )}
+                      <div className="mt-3 text-center">
+                        <span className="inline-block rounded-full px-4 py-1.5 text-[11px]" style={{ backgroundColor: t.accent, color: t.deep }}>
+                          آه، أكيد
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* STEP 5 */}
+        {step === 5 && (
           <div>
             <h1 className="font-display text-[26px] font-semibold text-cream">إمتى تفتح الهدية؟</h1>
             <p className="mt-2 text-[13.5px] text-cream/45">هتفضل مقفولة لحد الساعة دي بالظبط — بتوقيت القاهرة.</p>
@@ -370,7 +486,7 @@ export default function OrderWizard({ initialPackage }: { initialPackage?: strin
         )}
 
         {/* STEP 5 */}
-        {step === 5 && (
+        {step === 6 && (
           <div>
             <h1 className="font-display text-[26px] font-semibold text-cream">راجع الطلب</h1>
             <p className="mt-2 text-[13.5px] text-cream/45">آخر خطوة قبل الدفع.</p>

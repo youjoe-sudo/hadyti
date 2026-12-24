@@ -43,6 +43,16 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
     return { ok: false, error: 'وقت الفتح بعيد جدًا — أقصى حاجة سنة.' };
   }
 
+  const giftFont = String(formData.get('gift_font') ?? '').trim() || null;
+  const giftTheme = String(formData.get('gift_theme') ?? '').trim() || null;
+  let captions: string[] = [];
+  try {
+    const raw = JSON.parse(String(formData.get('captions') ?? '[]'));
+    if (Array.isArray(raw)) captions = raw.map((c) => String(c ?? '').slice(0, 60));
+  } catch {
+    captions = [];
+  }
+
   const photos = formData.getAll('photos').filter((p): p is File => p instanceof File && p.size > 0);
   if (photos.length > MAX_PHOTOS) return { ok: false, error: 'أقصى عدد صور ٦.' };
   for (const p of photos) {
@@ -77,6 +87,8 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       status: 'new',
       buyer_ip: ip,
       photo_token: randomUUID().replace(/-/g, ''),
+      gift_font: giftFont,
+      gift_theme: giftTheme,
     })
     .select('id, code')
     .single();
@@ -95,7 +107,12 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       console.error('photo upload failed', up.error);
       continue;
     }
-    await db.from('order_photos').insert({ order_id: order.id, storage_path: path, position: i });
+    await db.from('order_photos').insert({
+      order_id: order.id,
+      storage_path: path,
+      position: i,
+      caption: captions[i]?.trim() || null,
+    });
   }
 
   return { ok: true, code: order.code as string };

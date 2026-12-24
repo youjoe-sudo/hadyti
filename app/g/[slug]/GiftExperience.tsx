@@ -6,6 +6,8 @@ import Heart from '@/components/Heart';
 type Photo = { url: string; month: string };
 
 type Props = {
+  theme: { top: string; mid: string; deep: string; accent: string; accentSoft: string; text: string; paper: string; paperText: string };
+  fontCls: string;
   recipient: string;
   buyer: string;
   message: string;
@@ -26,7 +28,7 @@ const DODGES = [
   'جرّب تاني بعد شوية',
 ];
 
-export default function GiftExperience({ recipient, buyer, message, photos, songTitle, songArtist, audioUrl }: Props) {
+export default function GiftExperience({ theme, fontCls, recipient, buyer, message, photos, songTitle, songArtist, audioUrl }: Props) {
   const [phase, setPhase] = useState<Phase>('closed');
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -103,7 +105,21 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
   }
 
   return (
-    <div className="gift-bg relative min-h-screen overflow-x-hidden">
+    <div
+      className="gift-bg relative min-h-screen overflow-x-hidden"
+      style={
+        {
+          '--g-top': theme.top,
+          '--g-mid': theme.mid,
+          '--g-deep': theme.deep,
+          '--g-accent': theme.accent,
+          '--g-accent-soft': theme.accentSoft,
+          '--g-text': theme.text,
+          '--g-paper': theme.paper,
+          '--g-paper-text': theme.paperText,
+        } as React.CSSProperties
+      }
+    >
       <div className="gift-stars pointer-events-none fixed inset-0" />
       {audioUrl && (
         <audio
@@ -122,13 +138,13 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
         className={`fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden px-6 transition-all duration-[900ms] ${
           phase === 'unfold' || phase === 'open' ? 'pointer-events-none opacity-0' : 'opacity-100'
         }`}
-        style={{ background: 'radial-gradient(120% 80% at 50% 0%, #3A1220 0%, #1B080E 45%, #0A0406 100%)' }}
+        style={{ background: 'radial-gradient(120% 80% at 50% 0%, var(--g-top) 0%, var(--g-mid) 45%, var(--g-deep) 100%)' }}
       >
         <div className="gift-stars pointer-events-none absolute inset-0" />
 
         <div className={`relative transition-opacity duration-500 ${outOfEnvelope ? 'opacity-0' : 'opacity-100'}`}>
           <p className="text-center font-marcellus text-[11px] uppercase tracking-[0.45em] text-[#D8B978]/70">a gift for</p>
-          <h1 className="mt-3 text-center font-ruqaa text-[46px] leading-[1.35] text-[#F6EBD6] sm:text-[62px]">{recipient}</h1>
+          <h1 className={`mt-3 text-center ${fontCls} text-[46px] leading-[1.35] text-[var(--g-text)] sm:text-[62px]`}>{recipient}</h1>
           <p className="mt-2 text-center font-kufi text-[13px] text-[#E3C9A0]/60">من {buyer}</p>
         </div>
 
@@ -195,13 +211,13 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
       {/* ── letter ───────────────────────────────── */}
       <section className={`relative px-5 pb-10 pt-24 transition-opacity duration-700 sm:pt-32 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-[560px]">
-          <div className={`paper px-7 pb-9 pt-[44px] sm:px-11 sm:pb-12 sm:pt-[44px] ${opened ? 'unfold-in' : ''}`}>
-            <p className="font-ruqaa text-[28px] leading-[44px] text-[#3A2C1E]">{recipient}</p>
+          <div className={`paper px-7 pb-9 pt-[44px] sm:px-11 sm:pb-12 sm:pt-[44px] ${opened ? 'unfold-in' : ''}`} style={{ backgroundColor: 'var(--g-paper)' }}>
+            <p className={`${fontCls} text-[28px] leading-[44px] text-[var(--g-paper-text)]`}>{recipient}</p>
             <div className="space-y-0">
               {lines.map((l, i) => (
                 <p
                   key={i}
-                  className="write-in font-quran text-[18px] leading-[44px] text-[#3B2F22]"
+                  className={`write-in ${fontCls} text-[18px] leading-[44px] text-[var(--g-paper-text)]`}
                   style={{ animationDelay: `${opened ? 1.1 + i * 1.15 : 0}s`, animationFillMode: 'forwards' }}
                 >
                   {l}
@@ -209,7 +225,7 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
               ))}
             </div>
             <p
-              className="write-in mt-1 mr-1 text-left font-ruqaa text-[26px] leading-[44px] text-[#5A4326]"
+              className={`write-in mt-1 mr-1 text-left ${fontCls} text-[26px] leading-[44px] text-[var(--g-paper-text)]`}
               style={{
                 animationDelay: `${opened ? 1.1 + lines.length * 1.15 : 0}s`,
                 transform: 'rotate(-3deg)',
@@ -263,8 +279,8 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
       {/* ── the question ─────────────────────────── */}
       <section className={`relative px-6 pb-24 pt-6 text-center transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-md">
-          <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[#E0B04A]/40 to-transparent" />
-          <p className="font-kufi text-[26px] leading-relaxed text-[#F6EBD6] sm:text-[31px]">يلا نكمل ٢٠٢٧ سوا؟</p>
+          <div className="mx-auto mb-10 h-px w-16" style={{ backgroundImage: 'linear-gradient(to left, transparent, var(--g-accent), transparent)' }} />
+          <p className="font-kufi text-[26px] leading-relaxed text-[var(--g-text)] sm:text-[31px]">يلا نكمل ٢٠٢٧ سوا؟</p>
 
           <div className="relative mt-10 flex min-h-[120px] flex-wrap items-center justify-center gap-4">
             <button
@@ -298,7 +314,7 @@ export default function GiftExperience({ recipient, buyer, message, photos, song
       <section className={`relative px-6 pb-20 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-sm text-center">
           <div className="mx-auto mb-10 h-px w-16 bg-gradient-to-l from-transparent via-[#E0B04A]/30 to-transparent" />
-          <a href="/order" className="inline-block font-lalezar text-[15px] tracking-wide text-[#E0B04A]/70 underline-offset-8 transition-colors hover:text-[#F0CD86] hover:underline">
+          <a href="/order" className="inline-block font-lalezar text-[15px] tracking-wide text-[var(--g-accent)] opacity-80 underline-offset-8 transition-opacity hover:opacity-100 hover:underline">
             اعمل هدية زي دي
           </a>
         </div>
