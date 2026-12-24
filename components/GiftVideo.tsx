@@ -66,6 +66,14 @@ export default function GiftVideo({ src, caption }: Props) {
           playsInline
           preload="metadata"
           className="h-full w-full object-cover"
+          onLoadedMetadata={(e) => {
+            const v = e.currentTarget;
+            try {
+              v.currentTime = 0.15;
+            } catch {
+              /* ignore */
+            }
+          }}
           onTimeUpdate={(e) => {
             const v = e.currentTarget;
             if (v.duration) setProgress(v.currentTime / v.duration);
