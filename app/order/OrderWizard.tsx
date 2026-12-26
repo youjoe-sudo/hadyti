@@ -745,9 +745,9 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
                         <span className="block truncate text-[13.5px] font-medium text-cream">{s.title}</span>
                         {s.artist ? <span className="block truncate text-[11px] text-cream/40">{s.artist}</span> : null}
                       </span>
-                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] ${active ? 'bg-gold text-navy' : 'bg-white/5 text-transparent'}`}>
-                        ✓
-                      </span>
+                      {active && (
+                        <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-gold text-[10px] text-navy">✓</span>
+                      )}
                     </button>
                   </div>
                 );
