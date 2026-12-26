@@ -229,6 +229,39 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
     if (audioInput.current) audioInput.current.value = '';
   }
 
+  function stopListPreview() {
+    const el = listAudio.current;
+    if (el) {
+      el.pause();
+      el.currentTime = 0;
+    }
+    setPreviewingId(null);
+  }
+
+  function toggleListPreview(id: string, url: string) {
+    const el = listAudio.current;
+    if (!el) return;
+    if (previewingId === id) {
+      stopListPreview();
+      return;
+    }
+    // one thing plays at a time: the uploaded file or one song from the list
+    if (previewAudio.current) previewAudio.current.pause();
+    setSongPlaying(false);
+    el.pause();
+    el.src = url;
+    el.currentTime = 0;
+    const p = el.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => setPreviewingId(id)).catch(() => {
+        setPreviewingId(null);
+        setError('مش قادرين نشغل معاينة الأغنية دي — جرّب واحدة تانية.');
+      });
+    } else {
+      setPreviewingId(id);
+    }
+  }
+
   function toggleSongPreview() {
     const a = previewAudio.current;
     if (!a) return;
@@ -683,7 +716,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
                     {s.audio ? (
                       <button
                         type="button"
-                        onClick={() => toggleSongPreview(s.id, s.audio as string)}
+                        onClick={() => toggleListPreview(s.id, s.audio as string)}
                         aria-label={playing ? `وقّف معاينة ${s.title}` : `اسمع ${s.title}`}
                         className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-colors ${
                           playing ? 'border-gold bg-gold text-navy' : 'border-white/15 bg-white/5 text-cream/60 hover:border-gold/50 hover:text-gold-light'
