@@ -6,7 +6,13 @@ export const metadata = { title: 'اطلب هديتك' };
 export const dynamic = 'force-dynamic';
 
 export default async function OrderPage({ searchParams }: { searchParams: { package?: string } }) {
-  const songs = (await listActiveSongs()).map((s) => ({ id: s.id, title: s.title, artist: s.artist }));
+  const base = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ewlrxgvkmjcvqmjmhwsh.supabase.co';
+  const songs = (await listActiveSongs()).map((s) => ({
+    id: s.id,
+    title: s.title,
+    artist: s.artist,
+    audio: s.audio_path ? `${base}/storage/v1/object/public/songs/${s.audio_path}` : null,
+  }));
   return (
     <div>
       <div className="container-x flex h-[68px] items-center justify-between border-b border-white/[0.06]">

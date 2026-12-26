@@ -77,7 +77,7 @@ function defaultOpenAt() {
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T20:00`;
 }
 
-type WizardSong = { id: string; title: string; artist: string };
+type WizardSong = { id: string; title: string; artist: string; audio: string | null };
 
 export default function OrderWizard({ initialPackage, songs }: { initialPackage?: string; songs: WizardSong[] }) {
   const router = useRouter();
@@ -108,6 +108,8 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
   const audioInput = useRef<HTMLInputElement>(null);
   const previewAudio = useRef<HTMLAudioElement>(null);
   const [songPlaying, setSongPlaying] = useState(false);
+  const [previewingId, setPreviewingId] = useState<string | null>(null);
+  const listAudio = useRef<HTMLAudioElement | null>(null);
 
   const pkgData = packageById(pkg);
   const song = songs.find((s) => s.id === songId);
@@ -231,6 +233,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
     const a = previewAudio.current;
     if (!a) return;
     if (a.paused) {
+      stopListPreview();
       a.play()
         .then(() => setSongPlaying(true))
         .catch(() => setSongPlaying(false));
@@ -569,6 +572,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
         {step === 3 && (
           <div>
             <h1 className="font-display text-[26px] font-semibold text-cream">اختار الأغنية</h1>
+            <p className="mt-2 text-[13px] text-cream/45">دوس على ▶ عند أي أغنية تسمعها قبل ما تختارها.</p>
             <p className="mt-2 text-[13.5px] text-cream/45">هتشغل أول ما الهدية تفتح.</p>
 
             <input
@@ -663,29 +667,56 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
               <span className="h-px flex-1 bg-white/10" />
             </div>
 
+            <audio ref={listAudio} onEnded={() => setPreviewingId(null)} className="hidden" preload="none" />
+
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
               {songs.map((s) => {
                 const active = s.id === songId && !songUpload;
+                const playing = previewingId === s.id;
                 return (
-                  <button
+                  <div
                     key={s.id}
-                    type="button"
-                    onClick={() => {
-                      clearSong();
-                      setSongId(s.id);
-                    }}
-                    className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-right transition-all ${
+                    className={`flex items-center gap-2 rounded-2xl border px-3 py-3 transition-all ${
                       active ? 'border-gold/60 bg-gold/[0.08]' : 'border-white/10 bg-navy-soft/40 hover:border-white/20'
                     }`}
                   >
-                    <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ${active ? 'bg-gold text-navy' : 'bg-white/5 text-cream/50'}`}>
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[13.5px] font-medium text-cream">{s.title}</span>
-                      {s.artist ? <span className="block text-[11px] text-cream/40">{s.artist}</span> : null}
-                    </span>
-                  </button>
+                    {s.audio ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleSongPreview(s.id, s.audio as string)}
+                        aria-label={playing ? `وقّف معاينة ${s.title}` : `اسمع ${s.title}`}
+                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-colors ${
+                          playing ? 'border-gold bg-gold text-navy' : 'border-white/15 bg-white/5 text-cream/60 hover:border-gold/50 hover:text-gold-light'
+                        }`}
+                      >
+                        {playing ? (
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg>
+                        ) : (
+                          <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                        )}
+                      </button>
+                    ) : (
+                      <span className="shrink-0 px-1 text-[10px] leading-tight text-cream/25">معاينة<br />مش متاحة</span>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearSong();
+                        setSongId(s.id);
+                        stopListPreview();
+                      }}
+                      className="flex min-w-0 flex-1 items-center gap-2 text-right"
+                    >
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13.5px] font-medium text-cream">{s.title}</span>
+                        {s.artist ? <span className="block truncate text-[11px] text-cream/40">{s.artist}</span> : null}
+                      </span>
+                      <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-[10px] ${active ? 'bg-gold text-navy' : 'bg-white/5 text-transparent'}`}>
+                        ✓
+                      </span>
+                    </button>
+                  </div>
                 );
               })}
             </div>
