@@ -251,14 +251,13 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
     el.pause();
     el.src = url;
     el.currentTime = 0;
+    setPreviewingId(id);
     const p = el.play();
     if (p && typeof p.then === 'function') {
-      p.then(() => setPreviewingId(id)).catch(() => {
+      p.catch(() => {
         setPreviewingId(null);
         setError('مش قادرين نشغل معاينة الأغنية دي — جرّب واحدة تانية.');
       });
-    } else {
-      setPreviewingId(id);
     }
   }
 
@@ -718,7 +717,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
                         type="button"
                         onClick={() => toggleListPreview(s.id, s.audio as string)}
                         aria-label={playing ? `وقّف معاينة ${s.title}` : `اسمع ${s.title}`}
-                        className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border transition-colors ${
+                        className={`grid h-10 w-10 shrink-0 place-items-center rounded-full border transition-colors ${
                           playing ? 'border-gold bg-gold text-navy' : 'border-white/15 bg-white/5 text-cream/60 hover:border-gold/50 hover:text-gold-light'
                         }`}
                       >
