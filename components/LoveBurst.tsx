@@ -18,7 +18,7 @@ export default function LoveBurst({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#07090F]/95" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden bg-[#07090F] backdrop-blur-sm" onClick={onClose}>
       <div className="ny-glow pointer-events-none absolute inset-0" />
       <div className="pointer-events-none absolute inset-0">
         {Array.from({ length: 18 }).map((_, i) => (
