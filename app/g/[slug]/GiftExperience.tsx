@@ -5,7 +5,7 @@ import VintagePlayer from '@/components/VintagePlayer';
 import GiftVideo from '@/components/GiftVideo';
 import Heart from '@/components/Heart';
 import LilyBouquet from '@/components/LilyBouquet';
-import NewYearIntro from '@/components/NewYearIntro';
+import LoveBurst from '@/components/LoveBurst';
 
 type Photo = { url: string; month: string; kind?: 'image' | 'video' };
 
@@ -38,8 +38,7 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [line, setLine] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
-  // New Year splash: decided on the client so the server and client markup match.
-  const [intro, setIntro] = useState<'ny' | 'done' | null>(null);
+  const [love, setLove] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -62,12 +61,6 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
 
-  useEffect(() => {
-    const now = Date.now();
-    const from = new Date('2026-12-26T00:00:00+02:00').getTime();
-    const to = new Date('2027-01-10T00:00:00+02:00').getTime();
-    setIntro(now >= from && now < to ? 'ny' : 'done');
-  }, []);
 
   function openGift() {
     if (phase !== 'closed') return;
@@ -114,14 +107,24 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
     >
       <div className="gift-stars pointer-events-none fixed inset-0" />
 
-      {intro === 'ny' && <NewYearIntro recipient={recipient} fontCls={fontCls} onDone={() => setIntro('done')} />}
+      {/* ── new year, top of the page ─────────────── */}
+      <section className="relative overflow-hidden px-6 pb-10 pt-14 text-center">
+        <div className="ny-glow pointer-events-none absolute inset-0" />
+        <div className="ny-rays pointer-events-none absolute inset-0" />
+        <div className="relative">
+          <p className="font-marcellus text-[10.5px] uppercase tracking-[0.5em] text-[var(--g-accent)]/70">2027</p>
+          <h2 className="ny-shine mt-3 font-marcellus text-[32px] leading-[1.15] sm:text-[42px]">Happy New Year</h2>
+          <p className="mt-2 font-marcellus text-[26px] tracking-[0.16em] text-[var(--g-text)] sm:text-[32px]">2027</p>
+          <p className="mt-4 text-[13.5px] text-cream/55">كل سنة وانتِ طيبة، وسنة جديدة تبقى فيها أسعد</p>
+        </div>
+      </section>
 
       {/* ── envelope: flap opens, letter slides out, grows, unfolds ── */}
       <div
-        className={`fixed inset-0 z-40 flex flex-col items-center justify-center overflow-hidden px-6 transition-all duration-[900ms] ${
-          phase === 'unfold' || phase === 'open' ? 'pointer-events-none opacity-0' : 'opacity-100'
+        className={`relative z-20 flex flex-col items-center justify-center overflow-hidden px-6 transition-all duration-[900ms] ${
+          phase === 'open' ? 'pointer-events-none max-h-0 py-0 opacity-0' : 'max-h-[560px] py-10 opacity-100'
         }`}
-        style={{ background: 'radial-gradient(120% 80% at 50% 0%, var(--g-top) 0%, var(--g-mid) 45%, var(--g-deep) 100%)' }}
+        style={{ background: 'radial-gradient(120% 80% at 50% 50%, var(--g-top) 0%, var(--g-mid) 55%, var(--g-deep) 100%)' }}
       >
         <div className="gift-stars pointer-events-none absolute inset-0" />
 
@@ -244,7 +247,7 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
       </div>
 
       {/* ── letter ───────────────────────────────── */}
-      <section className={`relative px-5 pb-10 pt-24 transition-opacity duration-700 sm:pt-32 ${opened ? 'opacity-100' : 'opacity-0'}`}>
+      <section className={`relative px-5 pb-10 pt-8 transition-opacity duration-700 sm:pt-10 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mx-auto max-w-[560px]">
           <div className={`paper px-7 pb-9 pt-[44px] sm:px-11 sm:pb-12 sm:pt-[44px] ${opened ? 'unfold-in' : ''}`} style={{ backgroundColor: 'var(--g-paper)' }}>
             <p className={`${fontCls} text-[28px] leading-[44px] text-[var(--g-paper-text)]`}>{recipient}</p>
@@ -329,7 +332,7 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
           <div className="relative mt-10 flex min-h-[120px] flex-wrap items-center justify-center gap-4">
             <button
               type="button"
-              onClick={() => setDodges(6)}
+              onClick={() => setLove(true)}
               className="rounded-full border border-[var(--g-accent)]/35 px-7 py-3 font-kufi text-[15px] text-[var(--g-accent-soft)]/80 transition-colors hover:border-[var(--g-accent)]/70"
             >
               آه، أكيد
@@ -363,6 +366,8 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
           </a>
         </div>
       </section>
+
+      {love && <LoveBurst name={recipient} fontCls={fontCls} onClose={() => setLove(false)} />}
 
       {/* ── music ────────────────────────────────── */}
       {audioUrl && <VintagePlayer src={audioUrl} title={songTitle} autoPlay={opened} />}
