@@ -5,6 +5,7 @@ import VintagePlayer from '@/components/VintagePlayer';
 import GiftVideo from '@/components/GiftVideo';
 import Heart from '@/components/Heart';
 import LilyBouquet from '@/components/LilyBouquet';
+import NewYearIntro from '@/components/NewYearIntro';
 
 type Photo = { url: string; month: string; kind?: 'image' | 'video' };
 
@@ -37,6 +38,8 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [line, setLine] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
+  // New Year splash: decided on the client so the server and client markup match.
+  const [intro, setIntro] = useState<'ny' | 'done' | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -58,6 +61,13 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
   const surrendered = dodges >= 6;
 
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  useEffect(() => {
+    const now = Date.now();
+    const from = new Date('2026-12-26T00:00:00+02:00').getTime();
+    const to = new Date('2027-01-10T00:00:00+02:00').getTime();
+    setIntro(now >= from && now < to ? 'ny' : 'done');
+  }, []);
 
   function openGift() {
     if (phase !== 'closed') return;
@@ -103,6 +113,8 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
       }
     >
       <div className="gift-stars pointer-events-none fixed inset-0" />
+
+      {intro === 'ny' && <NewYearIntro recipient={recipient} fontCls={fontCls} onDone={() => setIntro('done')} />}
 
       {/* ── envelope: flap opens, letter slides out, grows, unfolds ── */}
       <div

@@ -293,3 +293,56 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
   .bq-in .bq-stem,
   .bq-in .bq-spin { animation: none; }
 }
+
+/* ── new year intro ───────────────────────────────────────────── */
+.ny-glow {
+  background:
+    radial-gradient(58% 42% at 50% 44%, rgba(224, 176, 74, 0.30) 0%, rgba(224, 176, 74, 0.10) 45%, transparent 72%),
+    radial-gradient(80% 60% at 50% 100%, rgba(58, 18, 32, 0.55) 0%, transparent 70%);
+  animation: nyBreathe 6s ease-in-out infinite;
+}
+.ny-rays {
+  background:
+    conic-gradient(from 0deg at 50% 44%, transparent 0deg, rgba(224, 176, 74, 0.10) 8deg, transparent 20deg,
+      transparent 60deg, rgba(224, 176, 74, 0.08) 70deg, transparent 84deg,
+      transparent 130deg, rgba(224, 176, 74, 0.09) 142deg, transparent 156deg,
+      transparent 210deg, rgba(224, 176, 74, 0.07) 222deg, transparent 236deg,
+      transparent 290deg, rgba(224, 176, 74, 0.08) 302deg, transparent 316deg);
+  filter: blur(14px);
+  opacity: 0.85;
+  animation: nyTurn 46s linear infinite;
+}
+.ny-in { animation: nyIn 0.9s cubic-bezier(0.18, 0.72, 0.2, 1) both; }
+.ny-shine {
+  background: linear-gradient(96deg, #F6E3B4 0%, #FFF8E6 42%, #E0B04A 78%, #F6E3B4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ny-heart {
+  position: absolute;
+  bottom: -10px;
+  color: rgba(233, 138, 156, 0.9);
+  animation: nyHeart 4.2s ease-in infinite;
+  text-shadow: 0 0 12px rgba(233, 138, 156, 0.5);
+}
+@keyframes nyIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes nyBreathe {
+  0%, 100% { opacity: 0.85; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes nyTurn {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes nyHeart {
+  0% { opacity: 0; transform: translateY(0) scale(0.8); }
+  18% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-320px) scale(1.1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ny-glow, .ny-rays, .ny-in, .ny-heart { animation: none; }
+}
