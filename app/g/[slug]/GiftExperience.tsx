@@ -13,6 +13,7 @@ type Props = {
   theme: { top: string; mid: string; deep: string; accent: string; accentSoft: string; text: string; paper: string; paperText: string };
   fontCls: string;
   cover: string;
+  showNewYear: boolean;
   recipient: string;
   buyer: string;
   message: string;
@@ -32,7 +33,7 @@ const DODGES = [
   'جرّب تاني بعد شوية',
 ];
 
-export default function GiftExperience({ theme, fontCls, cover, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
+export default function GiftExperience({ theme, fontCls, cover, showNewYear, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
   const [phase, setPhase] = useState<Phase>('closed');
   const [dodges, setDodges] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -108,6 +109,7 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
       <div className="gift-stars pointer-events-none fixed inset-0" />
 
       {/* ── new year, top of the page ─────────────── */}
+      {showNewYear && (
       <section className="relative overflow-hidden px-6 pb-10 pt-14 text-center">
         <div className="ny-glow pointer-events-none absolute inset-0" />
         <div className="ny-rays pointer-events-none absolute inset-0" />
@@ -118,6 +120,7 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
           <p className="mt-4 text-[13.5px] text-cream/55">كل سنة وانتِ طيبة، وسنة جديدة تبقى فيها أسعد</p>
         </div>
       </section>
+      )}
 
       {/* ── envelope: flap opens, letter slides out, grows, unfolds ── */}
       <div

@@ -93,6 +93,10 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     );
   }
 
+  // Happy New Year hero only around the holiday, not for every gift all year.
+  const now = Date.now();
+  const showNewYear = now >= Date.parse('2026-12-26T00:00:00+02:00') && now < Date.parse('2027-01-10T00:00:00+02:00');
+
   const custom = (order as Order & { gift_mode?: string }).gift_mode === 'custom';
   if (custom) {
     const entry = (order as Order & { custom_entry?: string | null }).custom_entry ?? 'index.html';
@@ -111,6 +115,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       recipient={order.recipient_name}
       buyer={order.buyer_name}
       message={order.message}
+      showNewYear={showNewYear}
       theme={themeById(order.gift_theme)}
       cover={coverById(order.gift_cover).id}
       fontCls={fontById(order.gift_font).cls}
