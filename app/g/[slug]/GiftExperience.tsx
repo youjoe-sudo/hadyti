@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import VintagePlayer from '@/components/VintagePlayer';
 import GiftVideo from '@/components/GiftVideo';
 import Heart from '@/components/Heart';
+import LilyBouquet from '@/components/LilyBouquet';
 
 type Photo = { url: string; month: string; kind?: 'image' | 'video' };
 
@@ -303,20 +304,8 @@ export default function GiftExperience({ theme, fontCls, cover, recipient, buyer
       )}
 
       {/* ── lilies ───────────────────────────────── */}
-      <section className={`relative px-6 pb-2 pt-4 text-center transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="mx-auto w-full max-w-[280px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/lily.svg"
-            alt="بوكيه لِليز"
-            width={320}
-            height={360}
-            className="mx-auto h-auto w-full select-none"
-            draggable={false}
-            loading="lazy"
-          />
-          <p className="-mt-2 font-kufi text-[12.5px] text-[var(--g-accent)]/75">بوكيه لِليز</p>
-        </div>
+      <section className={`relative px-4 pb-0 pt-2 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
+        <LilyBouquet />
       </section>
 
       {/* ── the question ─────────────────────────── */}

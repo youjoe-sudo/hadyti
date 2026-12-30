@@ -229,3 +229,67 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
 .gate-shake { animation: gateShake 0.45s ease-in-out; }
 
 .emoji { font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji', sans-serif; }
+
+/* ── lily bouquet ─────────────────────────────────────────────── */
+.bq {
+  width: clamp(280px, 86vw, 420px);
+  margin-inline: auto;
+  text-align: center;
+}
+.bq-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.bq-cap {
+  margin-top: -6px;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--g-accent, #e0b04a);
+  opacity: 0.8;
+}
+.bq-flower {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+}
+.bq-stem {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+}
+.bq-spin {
+  transform-box: view-box;
+  transform-origin: 220px 330px;
+}
+.bq-in .bq-flower {
+  animation: bqBloom 1s cubic-bezier(0.18, 0.72, 0.2, 1) both;
+}
+.bq-in .bq-stem {
+  animation: bqDraw 0.85s ease-out both;
+}
+.bq-in .bq-spin {
+  animation: bqSpin 64s linear infinite 2.6s;
+}
+@keyframes bqBloom {
+  0% { opacity: 0; transform: scale(0.26) rotate(-14deg); }
+  55% { opacity: 1; }
+  100% { opacity: 1; transform: scale(1) rotate(0deg); }
+}
+@keyframes bqDraw {
+  0% { stroke-dashoffset: 1; opacity: 0; }
+  12% { opacity: 1; }
+  100% { stroke-dashoffset: 0; opacity: 1; }
+}
+@keyframes bqSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bq-flower { opacity: 1; }
+  .bq-stem { opacity: 1; stroke-dashoffset: 0; }
+  .bq-in .bq-flower,
+  .bq-in .bq-stem,
+  .bq-in .bq-spin { animation: none; }
+}
