@@ -308,8 +308,8 @@ input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert
       transparent 130deg, rgba(224, 176, 74, 0.09) 142deg, transparent 156deg,
       transparent 210deg, rgba(224, 176, 74, 0.07) 222deg, transparent 236deg,
       transparent 290deg, rgba(224, 176, 74, 0.08) 302deg, transparent 316deg);
-  filter: blur(14px);
-  opacity: 0.85;
+  filter: blur(24px);
+  opacity: 0.5;
   animation: nyTurn 46s linear infinite;
 }
 .ny-in { animation: nyIn 0.9s cubic-bezier(0.18, 0.72, 0.2, 1) both; }

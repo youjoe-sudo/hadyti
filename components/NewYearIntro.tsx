@@ -29,6 +29,23 @@ export default function NewYearIntro({
       {/* soft light behind the words */}
       <div className="ny-glow pointer-events-none absolute inset-0" />
       <div className="ny-rays pointer-events-none absolute inset-0" />
+      {step === 'love' && (
+        <div className="pointer-events-none absolute inset-0">
+          {Array.from({ length: 16 }).map((_, i) => (
+            <span
+              key={i}
+              className="ny-heart"
+              style={{
+                left: `${4 + ((i * 61) % 92)}%`,
+                animationDelay: `${(i % 8) * 0.42}s`,
+                fontSize: `${14 + (i % 5) * 6}px`,
+              }}
+            >
+              ♥
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="relative flex h-full flex-col items-center justify-center px-7 text-center">
         {step === 'ny' ? (
@@ -38,7 +55,7 @@ export default function NewYearIntro({
               Happy New Year
             </h2>
             <p className="mt-3 font-marcellus text-[30px] tracking-[0.18em] text-[#F6EBD6] sm:text-[40px]">2027</p>
-            <p className="mt-6 font-kufi text-[14px] leading-relaxed text-cream/55">
+            <p className="mt-6 text-[15px] leading-relaxed text-cream/65">
               كل سنة وانتِ طيبة، وسنة جديدة تبقى فيها أسعد
             </p>
 
@@ -52,25 +69,10 @@ export default function NewYearIntro({
           </div>
         ) : (
           <div className="ny-in relative">
-            <div className="pointer-events-none absolute inset-0 -z-10">
-              {Array.from({ length: 10 }).map((_, i) => (
-                <span
-                  key={i}
-                  className="ny-heart"
-                  style={{
-                    left: `${8 + ((i * 37) % 84)}%`,
-                    animationDelay: `${i * 0.32}s`,
-                    fontSize: `${13 + (i % 4) * 5}px`,
-                  }}
-                >
-                  ♥
-                </span>
-              ))}
-            </div>
-            <p className={`${fontCls} text-[40px] leading-[1.4] text-[#F9EEDC] sm:text-[52px]`}>
+            <p className="font-serifAr text-[42px] leading-[1.5] text-[#FBF1DE] drop-shadow-[0_2px_18px_rgba(224,176,74,0.35)] sm:text-[56px]">
               بحبك يا {recipient}
             </p>
-            <p className="mt-4 font-kufi text-[13px] text-cream/45">وكل سنة وأنتِ اللي معايا</p>
+            <p className="mt-4 text-[15px] text-cream/60">وكل سنة وأنتِ اللي معايا</p>
           </div>
         )}
       </div>
