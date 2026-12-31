@@ -16,6 +16,7 @@ import AdminSubmit from '@/components/AdminSubmit';
 import SongUpload from '@/components/SongUpload';
 import { ORDER_COLS, type Order, type  OrderPhoto } from '@/lib/types';
 import CodeArea from '@/components/CodeArea';
+import { currentSiteUrl } from '@/lib/siteUrl';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -39,7 +40,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
     ((photoRows ?? []) as OrderPhoto[]).map(async (p) => ({ ...p, url: await signedUrl('gift-photos', p.storage_path, 3600) }))
   );
   const proofUrl = await signedUrl('payment-proofs', order.proof_path, 3600);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+  const siteUrl = currentSiteUrl();
   const giftHtml = await getGiftHtml(order.id);
   const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
   const publicPhotos = ((photoRows ?? []) as OrderPhoto[]).map((p) => `${baseUrl}/storage/v1/object/public/gift-photos/${p.storage_path}`);

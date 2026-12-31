@@ -9,6 +9,7 @@ import { packageById, songById, type OrderStatus } from '@/lib/brand';
 import { getAdminUser } from '@/lib/admin';
 import { saveGiftHtmlFile } from '@/lib/giftHtml';
 import { occasionEntry } from '@/lib/occasion';
+import { currentSiteUrl } from '@/lib/siteUrl';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? '';
 
@@ -16,7 +17,7 @@ export async function requestCode(formData: FormData) {
   const email = String(formData.get('email') ?? '').trim().toLowerCase();
   if (email !== ADMIN_EMAIL.toLowerCase()) return { error: 'الإيميل ده مش إيميل الإدارة.' };
   const supabase = authClient();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+  const siteUrl = currentSiteUrl();
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: { shouldCreateUser: false, emailRedirectTo: `${siteUrl}/auth/confirm` },

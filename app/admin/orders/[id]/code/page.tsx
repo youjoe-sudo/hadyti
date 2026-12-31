@@ -10,6 +10,7 @@ import { OCCASION_COPY, occasionFromEntry } from '@/lib/occasion';
 import AdminSubmit from '@/components/AdminSubmit';
 import CodeArea from '@/components/CodeArea';
 import { ORDER_COLS, type Order } from '@/lib/types';
+import { currentSiteUrl } from '@/lib/siteUrl';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -23,7 +24,7 @@ export default async function GiftCodePage({ params }: { params: { id: string } 
   if (!data) notFound();
   const order = data as Order;
   const html = await getGiftHtml(order.id);
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';
+  const siteUrl = currentSiteUrl();
   const giftUrl = order.gift_slug ? `${siteUrl}/g/${order.gift_slug}` : null;
 
   const { data: photoRows } = await db

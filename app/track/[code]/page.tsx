@@ -6,6 +6,7 @@ import { formatCairoDateTime } from '@/lib/cairo';
 import { egp } from '@/lib/format';
 import { ORDER_COLS, type Order } from '@/lib/types';
 import OrderStatusTimeline from '@/components/OrderStatusTimeline';
+import { currentSiteUrl } from '@/lib/siteUrl';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -13,6 +14,7 @@ export const fetchCache = 'force-no-store';
 export const metadata = { title: 'حالة الطلب' };
 
 export default async function TrackOrderPage({ params }: { params: { code: string } }) {
+  const siteUrl = currentSiteUrl();
   const db = serviceClient();
   const { data } = await db
     .from('orders')
@@ -58,7 +60,7 @@ export default async function TrackOrderPage({ params }: { params: { code: strin
           <div className="mt-9 rounded-2xl border border-gold/30 bg-gold/[0.07] p-5">
             <p className="text-[13px] text-cream/60">لينك الهدية</p>
             <p className="mt-2 break-all text-[13px] text-gold-light" dir="ltr">
-              {process.env.NEXT_PUBLIC_SITE_URL || 'https://hadyti.vercel.app'}/g/{order.gift_slug}
+              {siteUrl}/g/{order.gift_slug}
             </p>
             {giftPassword && (
               <div className="mt-3 rounded-xl border border-gold/25 bg-navy/40 px-4 py-3">
