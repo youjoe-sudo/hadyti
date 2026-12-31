@@ -298,7 +298,7 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
 
         {/* code editor for this one gift */}
         <div className="mt-6">
-          <details open={Boolean(giftHtml)} className="rounded-2xl border border-white/10 bg-navy-soft/30 p-4">
+          <details open className="rounded-2xl border border-white/10 bg-navy-soft/30 p-4">
             <summary className="cursor-pointer text-[13px] font-semibold text-cream">كود الهدية (HTML) — تعدّل صفحة الهدية دي لوحدها</summary>
             <p className="mt-2 text-[11.5px] leading-relaxed text-cream/40">
               الكود اللي هنا هو اللي بيتعرض على صفحة الهدية دي بدل الصفحة العادية. لو مفيش كود محفوظ، المحرر مليان بنسخة من الصفحة الحالية تعدّل عليها.
