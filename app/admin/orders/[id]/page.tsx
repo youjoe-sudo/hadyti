@@ -8,6 +8,9 @@ import { egp } from '@/lib/format';
 import { formatCairoDateTime, utcToCairoInput } from '@/lib/cairo';
 import { blockBuyer, cancelOrder, regenerateLink, reopenOrder, saveGiftHtml, setStatus, updateOrder } from '../../actions';
 import { getGiftHtml } from '@/lib/giftHtml';
+import { getSong } from '@/lib/songs';
+import { buildDefaultGiftHtml } from '@/lib/defaultGiftHtml';
+import { OCCASION_COPY, occasionFromEntry } from '@/lib/occasion';
 import CopyButton from '@/components/CopyButton';
 import AdminSubmit from '@/components/AdminSubmit';
 import SongUpload from '@/components/SongUpload';
@@ -38,6 +41,18 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
   const proofUrl = await signedUrl('payment-proofs', order.proof_path, 3600);
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? '';
   const giftHtml = await getGiftHtml(order.id);
+  const baseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
+  const publicPhotos = ((photoRows ?? []) as OrderPhoto[]).map((p) => `${baseUrl}/storage/v1/object/public/gift-photos/${p.storage_path}`);
+  const starterSong = await getSong(order.song_id);
+  const starterSongPath = order.song_audio_path ?? starterSong?.audio_path ?? null;
+  const starterHtml = buildDefaultGiftHtml({
+    recipient: order.recipient_name,
+    message: order.message ?? '',
+    occasionTitle: OCCASION_COPY[occasionFromEntry((order as Order & { custom_entry?: string | null }).custom_entry)].title,
+    photos: publicPhotos,
+    audioUrl: starterSongPath ? `${baseUrl}/storage/v1/object/public/songs/${starterSongPath}` : null,
+    songTitle: starterSong?.title ?? '',
+  });
   const giftUrl = order.gift_slug ? `${siteUrl}/g/${order.gift_slug}` : null;
   const pkg = packageById(order.package_id);
   const meta = STATUS_META[order.status];
@@ -285,12 +300,12 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
           <details open={Boolean(giftHtml)} className="rounded-2xl border border-white/10 bg-navy-soft/30 p-4">
             <summary className="cursor-pointer text-[13px] font-semibold text-cream">كود الهدية (HTML) — تعدّل صفحة الهدية دي لوحدها</summary>
             <p className="mt-2 text-[11.5px] leading-relaxed text-cream/40">
-              لو حطيت كود هنا، صفحة الهدية بتاعت الطلب ده بتعرض الكود ده بدل الصفحة العادية. سيبها فاضية تفضل الصفحة العادية.
+              الكود اللي هنا هو اللي بيتعرض على صفحة الهدية دي بدل الصفحة العادية. لو مفيش كود محفوظ، المحرر مليان بنسخة من الصفحة الحالية تعدّل عليها.
             </p>
             <form action={saveGiftHtml} className="mt-3">
               <input type="hidden" name="id" value={order.id} />
               <div className="mt-3">
-                <CodeArea name="custom_html" defaultValue={giftHtml ?? ''} />
+                <CodeArea name="custom_html" defaultValue={giftHtml ?? starterHtml} />
               </div>
               <div className="mt-3 flex items-center gap-3">
                 <AdminSubmit className="btn-gold !py-2.5 !text-[12.5px]">احفظ الكود</AdminSubmit>
