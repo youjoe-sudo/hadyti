@@ -7,6 +7,7 @@ import { authClient, serviceClient } from '@/lib/supabase';
 import { cairoWallTimeToUtc } from '@/lib/cairo';
 import { packageById, songById, type OrderStatus } from '@/lib/brand';
 import { getAdminUser } from '@/lib/admin';
+import { saveGiftHtmlFile } from '@/lib/giftHtml';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? '';
 
@@ -108,6 +109,16 @@ export async function setStatus(formData: FormData) {
   revalidatePath('/admin');
   revalidatePath('/support');
   revalidatePath(`/admin/orders/${id}`);
+}
+
+export async function saveGiftHtml(formData: FormData) {
+  await guard();
+  const id = String(formData.get('id'));
+  const html = String(formData.get('custom_html') ?? '');
+  if (!/^[0-9a-f-]{36}$/i.test(id) || html.length > 400000) return;
+  await saveGiftHtmlFile(id, html.trim());
+  revalidatePath(`/admin/orders/${id}`);
+  revalidatePath('/admin');
 }
 
 export async function regenerateLink(formData: FormData) {

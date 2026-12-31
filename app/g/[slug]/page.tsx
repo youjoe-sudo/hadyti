@@ -7,6 +7,7 @@ import { getSong, listActiveSongs } from '@/lib/songs';
 import { formatCairoDateTime, formatCairoDate, formatCairoTime } from '@/lib/cairo';
 import { ORDER_COLS, type Order, type OrderPhoto } from '@/lib/types';
 import { giftCookieName, isUnlocked } from '@/lib/giftAuth';
+import { getGiftHtml } from '@/lib/giftHtml';
 import { themeById, fontById, coverById } from '@/lib/giftLook';
 import GiftLocked from './GiftLocked';
 import GiftGate from './GiftGate';
@@ -102,6 +103,19 @@ export default async function GiftPage({ params }: { params: { slug: string } })
 
   const now = Date.now();
   const showNewYear = now >= Date.parse('2026-12-26T00:00:00+02:00') && now < Date.parse('2027-01-10T00:00:00+02:00');
+
+  // an admin-written page for this one gift wins over the standard experience
+  const handWritten = await getGiftHtml(order.id);
+  if (handWritten) {
+    return (
+      <iframe
+        srcDoc={handWritten}
+        sandbox="allow-scripts allow-popups allow-forms allow-modals"
+        className="h-screen w-screen border-0"
+        title={`هدية لـ ${order.recipient_name}`}
+      />
+    );
+  }
 
   const custom = (order as Order & { gift_mode?: string }).gift_mode === 'custom';
   if (custom) {
