@@ -16,18 +16,37 @@ export default function PixelRose() {
     const ctx = el.getContext('2d');
     if (!ctx) return;
 
-    const N = 760;
-    const pts: { x: number; y: number; z: number; k: number }[] = [];
-    const GA = Math.PI * (3 - Math.sqrt(5));
-    for (let i = 0; i < N; i++) {
-      const t = i / N;
-      const y = 1 - 2 * t; // 1 top .. -1 bottom
-      const rad = Math.sqrt(Math.max(0, 1 - y * y));
-      const a = GA * i;
-      const petal = 0.82 + 0.18 * Math.sin(5 * a + 2.4 * t * Math.PI);
-      const r = rad * petal;
-      pts.push({ x: Math.cos(a) * r, y, z: Math.sin(a) * r, k: t });
+    // three rings of petals, each petal a small patch of pixels — reads as a
+    // rose bud rather than a sphere, and costs the same to draw
+    const pts: { x: number; y: number; z: number; k: number; shade: number }[] = [];
+    const rings = [
+      { petals: 6, scale: 0.62, tilt: 0.62, y0: 0.12 },
+      { petals: 7, scale: 0.85, tilt: 0.38, y0: 0.0 },
+      { petals: 8, scale: 1.0, tilt: 0.14, y0: -0.16 },
+    ];
+    let order = 0;
+    for (const ring of rings) {
+      for (let pI = 0; pI < ring.petals; pI++) {
+        const base = (pI / ring.petals) * Math.PI * 2 + ring.petals * 0.37;
+        for (let u = 0; u <= 6; u++) {
+          const t = u / 6; // 0 centre .. 1 tip
+          for (let v = -3; v <= 3; v++) {
+            const side = v / 3;
+            const spread = 0.42 * (1 - 0.35 * t);
+            const ang = base + side * spread;
+            const rad = ring.scale * (0.28 + 0.72 * t) * (1 - 0.22 * side * side);
+            const curl = ring.tilt * t * t;
+            const x = Math.cos(ang) * rad;
+            const z = Math.sin(ang) * rad;
+            const y = ring.y0 + 0.34 - t * 0.52 + curl * 0.55 + Math.abs(side) * 0.06;
+            pts.push({ x, y, z, k: order / 600, shade: 0.45 + 0.55 * (1 - Math.abs(side)) });
+            order++;
+          }
+        }
+      }
     }
+    const total = pts.length;
+    for (const p of pts) p.k = (p.k * 600) / total;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     let w = 0;
@@ -66,12 +85,12 @@ export default function PixelRose() {
           const persp = 1 / (1.9 - rz * 0.55);
           const sx = cx + rx * S * persp * 1.6;
           const sy = cy + p.y * S * persp * 1.6;
-          const shade = 0.55 + 0.45 * ((rz + 1) / 2);
-          const light = 0.35 + 0.5 * (1 - (p.y + 1) / 2);
-          const hue = 348 - 12 * (1 - light);
-          const size = 2.4 * persp * 1.6;
+          const depth = (rz + 1) / 2;
+          const light = 0.25 + 0.62 * depth * p.shade;
+          const hue = 350 - 14 * (1 - light);
+          const size = 2.6 * persp * 1.6;
           ctx.globalAlpha = Math.min(1, (grow - p.k) * 6);
-          ctx.fillStyle = `hsl(${hue} ${68 + 18 * light}% ${28 + 34 * light * shade}%)`;
+          ctx.fillStyle = `hsl(${hue} ${66 + 22 * light}% ${22 + 44 * light}%)`;
           ctx.fillRect(sx - size / 2, sy - size / 2, size, size);
         }
         ctx.globalAlpha = 1;
