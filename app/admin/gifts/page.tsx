@@ -4,7 +4,8 @@ import { requireAdmin } from '@/lib/admin';
 import { serviceClient } from '@/lib/supabase';
 import AdminNav from '@/components/AdminNav';
 import { formatShortDateTime } from '@/lib/cairo';
-import { toggleDemo, uploadCustomGift, useGeneratedGift } from './actions';
+import { toggleDemo, useGeneratedGift } from './actions';
+import ZipUpload from '@/components/ZipUpload';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'الهدايا', robots: { index: false, follow: false } };
@@ -38,30 +39,7 @@ export default async function GiftsPage() {
             ارفع ملف ZIP فيه صفحة الهدية كاملة (index.html + الصور والأغنية والـ CSS والـ JS). الملفات بتتقدم على /g/&lt;slug&gt;
             جوه إطار معزول، فمش بتقدر توصل لبيانات اللوحة.
           </p>
-          <form action={uploadCustomGift} className="mt-4 grid gap-2.5 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <div>
-              <label className="field-label">الهدية (slug)</label>
-              <select name="slug" className="field !py-2.5 text-[13px]" required>
-                <option value="">اختار هدية</option>
-                {rows.map((r) => (
-                  <option key={r.id} value={r.gift_slug}>
-                    {r.recipient_name} — <span dir="ltr" className="ltrnum num">{r.code}</span>
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="field-label">ملف ZIP أو HTML</label>
-              <input
-                type="file"
-                name="bundle"
-                accept=".zip,.html,.htm"
-                required
-                className="field !py-2 text-[12px] file:mr-3 file:rounded-lg file:border-0 file:bg-gold/20 file:px-2 file:py-1 file:text-gold-light"
-              />
-            </div>
-            <AdminSubmit className="btn-gold !py-2.5 !text-[13px]">ارفع</AdminSubmit>
-          </form>
+          <ZipUpload rows={rows.map((r) => ({ gift_slug: r.gift_slug as string, recipient_name: r.recipient_name, code: r.code }))} />
         </div>
 
         <div className="mt-6 overflow-hidden rounded-2xl border border-white/10">
