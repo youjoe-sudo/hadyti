@@ -5,6 +5,9 @@ import VintagePlayer from '@/components/VintagePlayer';
 import GiftVideo from '@/components/GiftVideo';
 import Heart from '@/components/Heart';
 import LilyBouquet from '@/components/LilyBouquet';
+import Fireworks from '@/components/Fireworks';
+import PixelRose from '@/components/PixelRose';
+import SongPicker from '@/components/SongPicker';
 import LoveBurst from '@/components/LoveBurst';
 
 type Photo = { url: string; month: string; kind?: 'image' | 'video' };
@@ -14,6 +17,7 @@ type Props = {
   fontCls: string;
   cover: string;
   showNewYear: boolean;
+  library: { title: string; artist: string; audio: string | null }[];
   recipient: string;
   buyer: string;
   message: string;
@@ -33,7 +37,7 @@ const DODGES = [
   'جرّب تاني بعد شوية',
 ];
 
-export default function GiftExperience({ theme, fontCls, cover, showNewYear, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
+export default function GiftExperience({ theme, fontCls, cover, showNewYear, library, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
   const [phase, setPhase] = useState<Phase>('closed');
   const [dodges, setDodges] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -108,18 +112,26 @@ export default function GiftExperience({ theme, fontCls, cover, showNewYear, rec
     >
       <div className="gift-stars pointer-events-none fixed inset-0" />
 
-      {/* ── new year, top of the page ─────────────── */}
-      {showNewYear && (
-      <section className="relative overflow-hidden px-6 pb-10 pt-14 text-center">
-        <div className="ny-glow pointer-events-none absolute inset-0" />
-        <div className="ny-rays pointer-events-none absolute inset-0" />
+      {/* ── birthday, top of the page ─────────────── */}
+      <section className="relative overflow-hidden px-6 pb-10 pt-12 text-center">
+        <Fireworks />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_30%,rgba(224,176,74,0.18),transparent_70%)]" />
         <div className="relative">
-          <p className="font-marcellus text-[10.5px] uppercase tracking-[0.5em] text-[var(--g-accent)]/70">2027</p>
-          <h2 className="ny-shine mt-3 font-marcellus text-[32px] leading-[1.15] sm:text-[42px]">Happy New Year</h2>
-          <p className="mt-2 font-marcellus text-[26px] tracking-[0.16em] text-[var(--g-text)] sm:text-[32px]">2027</p>
-          <p className="mt-4 text-[13.5px] text-cream/55">كل سنة وانتِ طيبة، وسنة جديدة تبقى فيها أسعد</p>
+          {showNewYear && (
+            <p className="mb-3 font-marcellus text-[10px] uppercase tracking-[0.45em] text-[var(--g-accent)]/70">happy new year 2027</p>
+          )}
+          <h2 className="font-katibeh text-[54px] leading-[1.05] text-[#F9EEDC] drop-shadow-[0_4px_24px_rgba(224,176,74,0.35)] sm:text-[72px]">
+            Happy Birthday
+          </h2>
+          <p className={`mt-2 ${fontCls} text-[22px] text-[var(--g-text)]/85`}>{recipient}</p>
         </div>
       </section>
+
+      {/* ── music ────────────────────────────────── */}
+      {opened && audioUrl && (
+        <section className="relative px-4 pb-6 pt-2">
+          <VintagePlayer src={audioUrl} title={songTitle} autoPlay={false} inline />
+        </section>
       )}
 
       {/* ── envelope: flap opens, letter slides out, grows, unfolds ── */}
@@ -321,6 +333,22 @@ export default function GiftExperience({ theme, fontCls, cover, showNewYear, rec
         </section>
       )}
 
+      {/* ── more songs ───────────────────────────── */}
+      {opened && library.length > 0 && (
+        <section className="relative px-6 pb-2 pt-6 text-center">
+          <p className="mb-4 font-kufi text-[13px] text-[var(--g-accent)]/75">اسمع أغاني تانية</p>
+          <SongPicker songs={library} />
+        </section>
+      )}
+
+      {/* ── rose ─────────────────────────────────── */}
+      {opened && (
+        <section className="relative px-6 pb-4 pt-8 text-center">
+          <PixelRose />
+          <p className="-mt-2 font-kufi text-[12.5px] text-[var(--g-accent)]/75">وردة ليك</p>
+        </section>
+      )}
+
       {/* ── lilies ───────────────────────────────── */}
       <section className={`relative px-4 pb-0 pt-2 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <LilyBouquet />
@@ -372,8 +400,6 @@ export default function GiftExperience({ theme, fontCls, cover, showNewYear, rec
 
       {love && <LoveBurst name={recipient} fontCls={fontCls} onClose={() => setLove(false)} />}
 
-      {/* ── music ────────────────────────────────── */}
-      {audioUrl && <VintagePlayer src={audioUrl} title={songTitle} autoPlay={opened} />}
     </div>
   );
 }

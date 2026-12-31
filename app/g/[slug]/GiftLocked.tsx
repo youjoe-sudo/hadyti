@@ -53,6 +53,7 @@ export default function GiftLocked({
   openDateLabel,
   openTimeLabel,
   target,
+  hasPassword = false,
 }: {
   recipient: string;
   fontCls?: string;
@@ -60,10 +61,15 @@ export default function GiftLocked({
   openDateLabel?: string;
   openTimeLabel?: string;
   target: string;
+  hasPassword?: boolean;
 }) {
   const router = useRouter();
   const c = useCountdown(target);
   const [ready, setReady] = useState(false);
+  const [askPass, setAskPass] = useState(false);
+  const [pw, setPw] = useState('');
+  const [pwErr, setPwErr] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => setReady(true), 150);
@@ -73,9 +79,34 @@ export default function GiftLocked({
   useEffect(() => {
     if (c.done && !c.fired.current) {
       c.fired.current = true;
-      setTimeout(() => router.refresh(), 1200);
+      if (hasPassword) setAskPass(true);
+      else setTimeout(() => router.refresh(), 1200);
     }
-  }, [c.done, c.fired, router]);
+  }, [c.done, c.fired, router, hasPassword]);
+
+  async function unlock(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setPwErr(null);
+    try {
+      const res = await fetch(`/api/gift/${window.location.pathname.split('/').pop()}/unlock`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw }),
+      });
+      if (res.ok) {
+        window.location.reload();
+        return;
+      }
+      setPwErr('كلمة السر غلط. جرّب تاني.');
+      setPw('');
+    } catch {
+      setPwErr('مش عارف أوصل. جرّب تاني.');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="gift-bg relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-6 py-16">
@@ -83,17 +114,38 @@ export default function GiftLocked({
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#E0B04A]/[0.06] blur-[100px]" />
 
       <div className={`relative w-full max-w-lg text-center transition-all duration-[1600ms] ${ready ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-6'}`}>
-        <p className="font-marcellus text-[12px] uppercase tracking-[0.42em] text-[#D8B978]/70">a gift for</p>
-        <h1 className={`mt-3 ${fontCls} text-[46px] leading-[1.35] text-[#F6EBD6] sm:text-[64px]`}>{recipient}</h1>
+        {askPass ? (
+          <form onSubmit={unlock} className="mx-auto w-full max-w-[320px]">
+            <p className="font-serifAr text-[15px] text-[#EBCF9E]">الهدية جاهزة — اكتب كلمة السر</p>
+            <input
+              value={pw}
+              onChange={(e) => setPw(e.target.value)}
+              type="text"
+              dir="ltr"
+              className="mt-4 w-full rounded-xl border border-[#E0B04A]/30 bg-[#12070A]/70 px-4 py-3 text-center font-serifEn text-[18px] tracking-[0.2em] text-[#F6EBD6] outline-none focus:border-[#E0B04A]/70"
+              placeholder="••••"
+            />
+            {pwErr && <p className="mt-2 text-[12.5px] text-[#E6A3A9]">{pwErr}</p>}
+            <button type="submit" disabled={busy} className="mt-4 w-full rounded-xl bg-gradient-to-b from-[#F0D89A] to-[#C79B3C] py-3 text-[14px] font-semibold text-[#2A1E08]">
+              افتح الهدية
+            </button>
+            <h1 className={`mt-8 ${fontCls} text-[34px] leading-[1.35] text-[#F6EBD6]`}>{recipient}</h1>
+          </form>
+        ) : (
+          <>
+            <div className="flex items-start justify-center gap-2.5 sm:gap-4" dir="ltr">
+              <FlipCard value={c.days} label="يوم" />
+              <FlipCard value={c.hours} label="ساعة" />
+              <FlipCard value={c.minutes} label="دقيقة" />
+              <FlipCard value={c.seconds} label="ثانية" />
+            </div>
 
-        <div className="mx-auto my-9 h-px w-24 bg-gradient-to-l from-transparent via-[#E0B04A]/50 to-transparent" />
+            <div className="mx-auto my-8 h-px w-24 bg-gradient-to-l from-transparent via-[#E0B04A]/50 to-transparent" />
 
-        <div className="flex items-start justify-center gap-2.5 sm:gap-4" dir="ltr">
-          <FlipCard value={c.days} label="يوم" />
-          <FlipCard value={c.hours} label="ساعة" />
-          <FlipCard value={c.minutes} label="دقيقة" />
-          <FlipCard value={c.seconds} label="ثانية" />
-        </div>
+            <p className="font-marcellus text-[12px] uppercase tracking-[0.42em] text-[#D8B978]/70">a gift for</p>
+            <h1 className={`mt-3 ${fontCls} text-[46px] leading-[1.35] text-[#F6EBD6] sm:text-[64px]`}>{recipient}</h1>
+          </>
+        )}
 
         <p className="mt-10 font-serifAr text-[15px] leading-relaxed text-[#EBCF9E] sm:text-[17px]">
           تفتح {openDateLabel}

@@ -6,6 +6,8 @@ type Props = {
   src: string;
   title: string;
   autoPlay: boolean;
+  /** in the page flow instead of pinned to the bottom of the screen */
+  inline?: boolean;
 };
 
 function clock(sec: number) {
@@ -15,7 +17,7 @@ function clock(sec: number) {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export default function VintagePlayer({ src, title, autoPlay }: Props) {
+export default function VintagePlayer({ src, title, autoPlay, inline = false }: Props) {
   const audio = useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -53,7 +55,13 @@ export default function VintagePlayer({ src, title, autoPlay }: Props) {
   }
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-4 sm:justify-start sm:px-6 sm:pb-6">
+    <div
+      className={
+        inline
+          ? 'pointer-events-none relative flex justify-center px-2'
+          : 'pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-4 sm:justify-start sm:px-6 sm:pb-6'
+      }
+    >
       <audio
         ref={audio}
         src={src}

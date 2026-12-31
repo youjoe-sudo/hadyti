@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import type { Metadata } from 'next';
 import { serviceClient } from '@/lib/supabase';
 
-import { getSong } from '@/lib/songs';
+import { getSong, listActiveSongs } from '@/lib/songs';
 import { formatCairoDateTime, formatCairoDate, formatCairoTime } from '@/lib/cairo';
 import { ORDER_COLS, type Order, type OrderPhoto } from '@/lib/types';
 import { giftCookieName, isUnlocked } from '@/lib/giftAuth';
@@ -89,11 +89,17 @@ export default async function GiftPage({ params }: { params: { slug: string } })
         openDateLabel={formatCairoDate(order.open_at)}
         openTimeLabel={formatCairoTime(order.open_at)}
         target={order.open_at}
+        hasPassword={Boolean(order.gift_password)}
       />
     );
   }
 
   // Happy New Year hero only around the holiday, not for every gift all year.
+  const library = (await listActiveSongs())
+    .filter((x) => x.audio_path)
+    .slice(0, 6)
+    .map((x) => ({ title: x.title, artist: x.artist, audio: `${BASE}/storage/v1/object/public/songs/${x.audio_path}` }));
+
   const now = Date.now();
   const showNewYear = now >= Date.parse('2026-12-26T00:00:00+02:00') && now < Date.parse('2027-01-10T00:00:00+02:00');
 
@@ -116,6 +122,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       buyer={order.buyer_name}
       message={order.message}
       showNewYear={showNewYear}
+      library={library}
       theme={themeById(order.gift_theme)}
       cover={coverById(order.gift_cover).id}
       fontCls={fontById(order.gift_font).cls}
