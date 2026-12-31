@@ -13,6 +13,6 @@ export function occasionEntry(occ: Occasion): string {
 }
 
 export const OCCASION_COPY: Record<Occasion, { title: string; kicker: string; line: string }> = {
-  newyear: { title: 'Happy New Year', kicker: 'a gift for the new year', line: 'سنة جديدة تبدأ بيك' },
+  newyear: { title: 'Happy 2027', kicker: 'a gift for the new year', line: 'سنة جديدة تبدأ بيك' },
   birthday: { title: 'Happy Birthday', kicker: 'a gift for your birthday', line: 'كل سنة وانت طيب' },
 };

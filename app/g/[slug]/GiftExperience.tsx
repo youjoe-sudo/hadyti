@@ -118,7 +118,7 @@ export default function GiftExperience({ theme, fontCls, cover, occasion, librar
       {/* ── birthday, top of the page ─────────────── */}
       <section className="relative overflow-hidden px-6 pb-10 pt-12 text-center">
         <Fireworks />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_30%,rgba(224,176,74,0.18),transparent_70%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_30%,rgba(224,176,74,0.10),transparent_70%)]" />
         <div className="relative">
           <p className="mb-3 font-marcellus text-[10px] uppercase tracking-[0.45em] text-[var(--g-accent)]/70">{copy.kicker}</p>
           <h2 className="font-katibeh text-[54px] leading-[1.05] text-[#F9EEDC] drop-shadow-[0_4px_24px_rgba(224,176,74,0.35)] sm:text-[72px]">
@@ -126,6 +126,13 @@ export default function GiftExperience({ theme, fontCls, cover, occasion, librar
           </h2>
           <p className={`mt-2 ${fontCls} text-[22px] text-[var(--g-text)]/85`}>{recipient}</p>
           <p className="mt-1 font-serifAr text-[13px] text-[var(--g-accent)]/70">{copy.line}</p>
+          <button
+            type="button"
+            onClick={() => document.getElementById('gift-envelope')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            className="mt-7 rounded-full border border-[var(--g-accent)]/40 bg-[var(--g-accent)]/10 px-7 py-2.5 font-kufi text-[13px] text-[var(--g-accent)] backdrop-blur-sm transition hover:bg-[var(--g-accent)]/20"
+          >
+            افتح الهدية ↓
+          </button>
         </div>
       </section>
 
@@ -138,6 +145,7 @@ export default function GiftExperience({ theme, fontCls, cover, occasion, librar
 
       {/* ── envelope: flap opens, letter slides out, grows, unfolds ── */}
       <div
+        id="gift-envelope"
         className={`relative z-20 flex flex-col items-center justify-center overflow-hidden px-6 transition-all duration-[900ms] ${
           phase === 'open' ? 'pointer-events-none max-h-0 py-0 opacity-0' : 'max-h-[560px] py-10 opacity-100'
         }`}
@@ -335,17 +343,18 @@ export default function GiftExperience({ theme, fontCls, cover, occasion, librar
         </section>
       )}
 
-      {/* ── rose, drawn live in front of them ────── */}
-      {opened && (
-        <section className="relative px-6 pb-4 pt-8 text-center">
-          <RoseDraw />
-        </section>
-      )}
-
       {/* ── lilies ───────────────────────────────── */}
       <section className={`relative px-4 pb-0 pt-2 transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
         <LilyBouquet />
       </section>
+
+      {/* ── rose, drawn live in front of them ────── */}
+      {opened && (
+        <section className="relative px-6 pb-4 pt-10 text-center">
+          <RoseDraw />
+        </section>
+      )}
+
 
       {/* ── the question ─────────────────────────── */}
       <section className={`relative px-6 pb-24 pt-6 text-center transition-opacity duration-1000 ${opened ? 'opacity-100' : 'opacity-0'}`}>
