@@ -12,6 +12,7 @@ import CopyButton from '@/components/CopyButton';
 import AdminSubmit from '@/components/AdminSubmit';
 import SongUpload from '@/components/SongUpload';
 import { ORDER_COLS, type Order, type  OrderPhoto } from '@/lib/types';
+import CodeArea from '@/components/CodeArea';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -281,21 +282,16 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
 
         {/* code editor for this one gift */}
         <div className="mt-6">
-          <details className="rounded-2xl border border-white/10 bg-navy-soft/30 p-4">
+          <details open={Boolean(giftHtml)} className="rounded-2xl border border-white/10 bg-navy-soft/30 p-4">
             <summary className="cursor-pointer text-[13px] font-semibold text-cream">كود الهدية (HTML) — تعدّل صفحة الهدية دي لوحدها</summary>
             <p className="mt-2 text-[11.5px] leading-relaxed text-cream/40">
               لو حطيت كود هنا، صفحة الهدية بتاعت الطلب ده بتعرض الكود ده بدل الصفحة العادية. سيبها فاضية تفضل الصفحة العادية.
             </p>
             <form action={saveGiftHtml} className="mt-3">
               <input type="hidden" name="id" value={order.id} />
-              <textarea
-                name="custom_html"
-                defaultValue={giftHtml ?? ''}
-                spellCheck={false}
-                dir="ltr"
-                placeholder="<!doctype html> …"
-                className="field min-h-[220px] w-full resize-y !py-3 font-mono text-[12px] leading-relaxed"
-              />
+              <div className="mt-3">
+                <CodeArea name="custom_html" defaultValue={giftHtml ?? ''} />
+              </div>
               <div className="mt-3 flex items-center gap-3">
                 <AdminSubmit className="btn-gold !py-2.5 !text-[12.5px]">احفظ الكود</AdminSubmit>
                 <a href={giftUrl ?? '#'} target="_blank" rel="noreferrer" className="text-[12px] text-gold-light hover:underline">
