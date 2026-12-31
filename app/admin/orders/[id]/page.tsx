@@ -297,6 +297,9 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                 <a href={giftUrl ?? '#'} target="_blank" rel="noreferrer" className="text-[12px] text-gold-light hover:underline">
                   شوف الهدية
                 </a>
+                <Link href={`/admin/orders/${order.id}/code`} className="text-[12px] text-gold-light hover:underline">
+                  افتح المحرر بملء الصفحة ↗
+                </Link>
               </div>
             </form>
           </details>
