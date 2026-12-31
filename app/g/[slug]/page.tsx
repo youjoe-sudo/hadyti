@@ -72,11 +72,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
   if (!loaded) notFound();
   const { order, photos, audioUrl, songTitle } = loaded;
 
-  const cookieValue = cookies().get(giftCookieName(params.slug))?.value;
-  if (!isUnlocked(params.slug, order.gift_password, cookieValue)) {
-    return <GiftGate slug={params.slug} />;
-  }
-
+  // the timer comes first; the password only shows once the countdown is over
   const openAt = new Date(order.open_at).getTime();
   const locked = !order.gift_demo && Date.now() < openAt;
   const openAtLabel = formatCairoDateTime(order.open_at);
@@ -93,6 +89,11 @@ export default async function GiftPage({ params }: { params: { slug: string } })
         hasPassword={Boolean(order.gift_password)}
       />
     );
+  }
+
+  const cookieValue = cookies().get(giftCookieName(params.slug))?.value;
+  if (!isUnlocked(params.slug, order.gift_password, cookieValue)) {
+    return <GiftGate slug={params.slug} />;
   }
 
   // Happy New Year hero only around the holiday, not for every gift all year.
