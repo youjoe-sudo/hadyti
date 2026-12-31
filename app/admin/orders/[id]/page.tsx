@@ -246,6 +246,17 @@ export default async function AdminOrderPage({ params }: { params: { id: string 
                 </select>
               </div>
               <div>
+                <label className="field-label">المناسبة</label>
+                <select
+                  name="occasion"
+                  defaultValue={((order as unknown as { custom_entry?: string | null }).custom_entry ?? '') === 'occasion:birthday' ? 'birthday' : 'newyear'}
+                  className="field !py-2.5 text-[13px]"
+                >
+                  <option value="newyear">رأس سنة — Happy New Year</option>
+                  <option value="birthday">عيد ميلاد — Happy Birthday</option>
+                </select>
+              </div>
+              <div>
                 <label className="field-label">كلمة سر الهدية (اختياري)</label>
                 <input
                   name="gift_password"

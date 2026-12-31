@@ -6,9 +6,10 @@ import GiftVideo from '@/components/GiftVideo';
 import Heart from '@/components/Heart';
 import LilyBouquet from '@/components/LilyBouquet';
 import Fireworks from '@/components/Fireworks';
-import PixelRose from '@/components/PixelRose';
-import SongPicker from '@/components/SongPicker';
+import RoseDraw from '@/components/RoseDraw';
 import LoveBurst from '@/components/LoveBurst';
+
+import { OCCASION_COPY, type Occasion } from '@/lib/occasion';
 
 type Photo = { url: string; month: string; kind?: 'image' | 'video' };
 
@@ -16,7 +17,7 @@ type Props = {
   theme: { top: string; mid: string; deep: string; accent: string; accentSoft: string; text: string; paper: string; paperText: string };
   fontCls: string;
   cover: string;
-  showNewYear: boolean;
+  occasion: Occasion;
   library: { title: string; artist: string; audio: string | null }[];
   recipient: string;
   buyer: string;
@@ -37,7 +38,7 @@ const DODGES = [
   'جرّب تاني بعد شوية',
 ];
 
-export default function GiftExperience({ theme, fontCls, cover, showNewYear, library, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
+export default function GiftExperience({ theme, fontCls, cover, occasion, library, recipient, buyer, message, photos, songTitle, audioUrl }: Props) {
   const [phase, setPhase] = useState<Phase>('closed');
   const [dodges, setDodges] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -45,6 +46,8 @@ export default function GiftExperience({ theme, fontCls, cover, showNewYear, lib
   const [index, setIndex] = useState(0);
   const [love, setLove] = useState(false);
   const scroller = useRef<HTMLDivElement>(null);
+  const copy = OCCASION_COPY[occasion];
+
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
 
   // ?slow=1 stretches the opening animation, for filming the promo
@@ -117,13 +120,12 @@ export default function GiftExperience({ theme, fontCls, cover, showNewYear, lib
         <Fireworks />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_45%_at_50%_30%,rgba(224,176,74,0.18),transparent_70%)]" />
         <div className="relative">
-          {showNewYear && (
-            <p className="mb-3 font-marcellus text-[10px] uppercase tracking-[0.45em] text-[var(--g-accent)]/70">happy new year 2027</p>
-          )}
+          <p className="mb-3 font-marcellus text-[10px] uppercase tracking-[0.45em] text-[var(--g-accent)]/70">{copy.kicker}</p>
           <h2 className="font-katibeh text-[54px] leading-[1.05] text-[#F9EEDC] drop-shadow-[0_4px_24px_rgba(224,176,74,0.35)] sm:text-[72px]">
-            Happy Birthday
+            {copy.title}
           </h2>
           <p className={`mt-2 ${fontCls} text-[22px] text-[var(--g-text)]/85`}>{recipient}</p>
+          <p className="mt-1 font-serifAr text-[13px] text-[var(--g-accent)]/70">{copy.line}</p>
         </div>
       </section>
 
@@ -333,19 +335,10 @@ export default function GiftExperience({ theme, fontCls, cover, showNewYear, lib
         </section>
       )}
 
-      {/* ── more songs ───────────────────────────── */}
-      {opened && library.length > 0 && (
-        <section className="relative px-6 pb-2 pt-6 text-center">
-          <p className="mb-4 font-kufi text-[13px] text-[var(--g-accent)]/75">اسمع أغاني تانية</p>
-          <SongPicker songs={library} />
-        </section>
-      )}
-
-      {/* ── rose ─────────────────────────────────── */}
+      {/* ── rose, drawn live in front of them ────── */}
       {opened && (
         <section className="relative px-6 pb-4 pt-8 text-center">
-          <PixelRose />
-          <p className="-mt-2 font-kufi text-[12.5px] text-[var(--g-accent)]/75">وردة ليك</p>
+          <RoseDraw />
         </section>
       )}
 

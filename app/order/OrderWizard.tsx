@@ -95,6 +95,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
   const [openAt, setOpenAt] = useState(defaultOpenAt);
   const [buyer, setBuyer] = useState('');
   const [giftPassword, setGiftPassword] = useState('');
+  const [occasion, setOccasion] = useState<'newyear' | 'birthday'>('newyear');
   const [showPw, setShowPw] = useState(false);
   const [phone, setPhone] = useState('');
   const [photos, setPhotos] = useState<PhotoItem[]>([]);
@@ -369,6 +370,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
     fd.set('gift_theme', giftTheme);
     fd.set('gift_cover', giftCover);
     if (giftPassword.trim()) fd.set('gift_password', giftPassword.trim());
+    fd.set('occasion', occasion);
 
     try {
       const res = await submitOrder(fd);
@@ -928,6 +930,31 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
             </div>
             <p className="mt-3 text-[12px] text-cream/30">الرقم ده بنكلمك عليه لو محتاجين نأكد حاجة في الطلب.</p>
 
+            <div className="mt-7">
+              <p className="field-label">المناسبة</p>
+              <div className="mt-2 grid gap-3 sm:grid-cols-2">
+                {([
+                  ['newyear', 'هدية رأس سنة', 'Happy New Year'],
+                  ['birthday', 'هدية عيد ميلاد', 'Happy Birthday'],
+                ] as const).map(([id, label, en]) => (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => setOccasion(id)}
+                    className={`rounded-2xl border px-4 py-3 text-right transition ${
+                      occasion === id
+                        ? 'border-gold/70 bg-gold/10 text-cream'
+                        : 'border-white/10 bg-navy-soft/40 text-cream/60 hover:border-white/25'
+                    }`}
+                  >
+                    <span className="block text-[13.5px] font-medium">{label}</span>
+                    <span className="mt-0.5 block font-marcellus text-[10.5px] uppercase tracking-[0.28em] text-gold/70">{en}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[11.5px] text-cream/35">العنوان اللي هيظهر في أول صفحة الهدية بيتغير على حسب اختيارك.</p>
+            </div>
+
             <div className="mt-7 rounded-2xl border border-white/10 bg-navy-soft/40 p-4">
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -984,6 +1011,7 @@ export default function OrderWizard({ initialPackage, songs }: { initialPackage?
                 ['الصور', photos.length ? `${photos.length} صور` : 'بدون صور'],
                 ['من', buyer || '—'],
                 ['الموبايل', phone || '—'],
+                ['المناسبة', occasion === 'birthday' ? 'عيد ميلاد' : 'رأس سنة'],
                 ['باسوورد الهدية', giftPassword.trim() ? giftPassword.trim() : 'بدون'],
               ].map(([k, v]) => (
                 <div key={k} className="flex items-start justify-between gap-6 bg-navy px-4 py-3.5">

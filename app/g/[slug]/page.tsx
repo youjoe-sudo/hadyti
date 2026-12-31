@@ -9,6 +9,7 @@ import { ORDER_COLS, type Order, type OrderPhoto } from '@/lib/types';
 import { giftCookieName, isUnlocked } from '@/lib/giftAuth';
 import { getGiftHtml } from '@/lib/giftHtml';
 import { themeById, fontById, coverById } from '@/lib/giftLook';
+import { occasionFromEntry } from '@/lib/occasion';
 import GiftLocked from './GiftLocked';
 import GiftGate from './GiftGate';
 import GiftExperience from './GiftExperience';
@@ -102,8 +103,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
     .slice(0, 6)
     .map((x) => ({ title: x.title, artist: x.artist, audio: `${BASE}/storage/v1/object/public/songs/${x.audio_path}` }));
 
-  const now = Date.now();
-  const showNewYear = now >= Date.parse('2026-12-26T00:00:00+02:00') && now < Date.parse('2027-01-10T00:00:00+02:00');
+  const occasion = occasionFromEntry((order as Order & { custom_entry?: string | null }).custom_entry);
 
   // an admin-written page for this one gift wins over the standard experience
   const handWritten = await getGiftHtml(order.id);
@@ -136,7 +136,7 @@ export default async function GiftPage({ params }: { params: { slug: string } })
       recipient={order.recipient_name}
       buyer={order.buyer_name}
       message={order.message}
-      showNewYear={showNewYear}
+      occasion={occasion}
       library={library}
       theme={themeById(order.gift_theme)}
       cover={coverById(order.gift_cover).id}

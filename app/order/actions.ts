@@ -7,6 +7,7 @@ import { isValidEgyptPhone, normalizePhone } from '@/lib/format';
 import { packageById } from '@/lib/brand';
 import { getSong } from '@/lib/songs';
 import { clientIp } from '@/lib/ip';
+import { occasionEntry } from '@/lib/occasion';
 
 const MAX_PROOF_BYTES = 8 * 1024 * 1024;
 
@@ -58,6 +59,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
     return { ok: false, error: 'باسوورد الهدية ٤ حروف على الأقل — أو سيبها فاضية.' };
   }
   if (giftPasswordRaw.length > 30) return { ok: false, error: 'باسوورد الهدية طويل — ٣٠ حرف كفاية.' };
+  const occasion = String(formData.get('occasion') ?? '').trim() === 'birthday' ? 'birthday' : 'newyear';
   const giftTheme = String(formData.get('gift_theme') ?? '').trim() || null;
   const giftCover = String(formData.get('gift_cover') ?? '').trim() || null;
 
@@ -103,6 +105,7 @@ export async function submitOrder(formData: FormData): Promise<SubmitResult> {
       gift_theme: giftTheme,
       gift_cover: giftCover,
       gift_password: giftPasswordRaw || null,
+      custom_entry: occasionEntry(occasion),
     })
     .select('id, code, photo_token')
     .single();

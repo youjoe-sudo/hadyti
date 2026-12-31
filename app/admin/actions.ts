@@ -8,6 +8,7 @@ import { cairoWallTimeToUtc } from '@/lib/cairo';
 import { packageById, songById, type OrderStatus } from '@/lib/brand';
 import { getAdminUser } from '@/lib/admin';
 import { saveGiftHtmlFile } from '@/lib/giftHtml';
+import { occasionEntry } from '@/lib/occasion';
 
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? '';
 
@@ -145,10 +146,23 @@ export async function updateOrder(formData: FormData) {
   const notes = String(formData.get('admin_notes') ?? '').trim();
   const giftPassword = String(formData.get('gift_password') ?? '').trim();
 
-  const pkg = packageById(packageId);
   const openAt = cairoWallTimeToUtc(openAtRaw);
+  if (!recipient) return;
 
-  if (!recipient || !songById(songId) || Number.isNaN(openAt.getTime())) return;
+  // never drop a save because one field didn't validate: keep what the order
+  // already had and always write the password and the occasion
+  const { data: existing } = await db
+    .from('orders')
+    .select('song_id, package_id, open_at, gift_mode, custom_entry')
+    .eq('id', id)
+    .maybeSingle();
+  const row = existing as { song_id?: string; package_id?: string; open_at?: string; gift_mode?: string; custom_entry?: string } | null;
+
+  const nextSong = songById(songId) ? songId : row?.song_id ?? songId;
+  const pkg = packageById(packageId) ?? packageById(row?.package_id ?? '');
+  const nextOpen = Number.isNaN(openAt.getTime()) ? row?.open_at ?? new Date().toISOString() : openAt.toISOString();
+  const occasionRaw = String(formData.get('occasion') ?? '').trim();
+  const keepCustomEntry = row?.gift_mode === 'custom';
 
   await db
     .from('orders')
@@ -157,12 +171,12 @@ export async function updateOrder(formData: FormData) {
       buyer_name: buyer,
       buyer_phone: phone,
       ...(message ? { message } : {}),
-      song_id: songId,
-      package_id: pkg.id,
-      amount: pkg.price,
-      open_at: openAt.toISOString(),
+      song_id: nextSong,
+      ...(pkg ? { package_id: pkg.id, amount: pkg.price } : {}),
+      open_at: nextOpen,
       admin_notes: notes || null,
       gift_password: giftPassword || null,
+      ...(keepCustomEntry ? {} : { custom_entry: occasionEntry(occasionRaw === 'birthday' ? 'birthday' : 'newyear') }),
       updated_at: new Date().toISOString(),
     })
     .eq('id', id);
